@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tha Kpa — Senior Gameplay Designer</title>
+<style>
+  :root{
+    --bg:#0a0e14;
+    --bg-panel:#101623;
+    --text:#e8ecf4;
+    --muted:#8b96ab;
+    --moba:#a855f7;
+    --horde:#f97316;
+    --br:#22d3ee;
+    --events:#f43f5e;
+    --gold:#fbbf24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--br);color:#000;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 32px;
+    background:rgba(10,14,20,.8);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  nav .logo{font-weight:800;letter-spacing:2px;font-size:15px;text-transform:uppercase;}
+  nav .logo span{color:var(--br);}
+  nav ul{display:flex;gap:22px;list-style:none;}
+  nav a{color:var(--muted);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:1px;transition:color .2s;}
+  nav a:hover{color:var(--text);}
+  @media(max-width:720px){nav ul{display:none;}}
+
+  /* ---------- HERO ---------- */
+  header{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:100px 24px 60px;position:relative;
+    background:
+      radial-gradient(ellipse 60% 45% at 20% 20%, rgba(168,85,247,.14), transparent),
+      radial-gradient(ellipse 55% 40% at 80% 30%, rgba(34,211,238,.12), transparent),
+      radial-gradient(ellipse 70% 45% at 50% 95%, rgba(244,63,94,.12), transparent);
+  }
+  .kicker{
+    font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--br);
+    margin-bottom:18px;font-weight:600;
+  }
+  h1{
+    font-size:clamp(44px,9vw,96px);
+    font-weight:900;line-height:1.02;text-transform:uppercase;letter-spacing:-1px;
+    background:linear-gradient(120deg,#fff 30%,#9fb4d8);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .tagline{
+    margin-top:22px;font-size:clamp(16px,2.4vw,21px);color:var(--muted);max-width:640px;
+  }
+  .tagline em{color:var(--text);font-style:normal;font-weight:600;}
+  .hero-stats{
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:44px;
+  }
+  .stat{
+    background:var(--bg-panel);border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;padding:16px 26px;min-width:130px;
+  }
+  .stat b{display:block;font-size:28px;font-weight:800;}
+  .stat span{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+  .stat:nth-child(1) b{color:var(--moba);}
+  .stat:nth-child(2) b{color:var(--br);}
+  .stat:nth-child(3) b{color:var(--events);}
+  .scroll-hint{
+    position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+    color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    animation:bob 2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{max-width:960px;margin:0 auto;padding:80px 24px;position:relative;}
+  .timeline::before{
+    content:"";position:absolute;left:31px;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,var(--moba),var(--horde),var(--br),var(--events));
+    opacity:.5;
+  }
+  @media(min-width:760px){.timeline::before{left:50%;}}
+
+  .era{
+    position:relative;margin-bottom:110px;
+    opacity:0;transform:translateY(40px);
+    transition:opacity .7s ease,transform .7s ease;
+  }
+  .era.visible{opacity:1;transform:none;}
+  .era-marker{
+    position:absolute;left:22px;top:6px;width:20px;height:20px;border-radius:50%;
+    border:3px solid var(--accent);background:var(--bg);
+    box-shadow:0 0 18px var(--accent);z-index:2;
+  }
+  .era-content{margin-left:64px;}
+  @media(min-width:760px){
+    .era-marker{left:calc(50% - 10px);}
+    .era-content{width:calc(50% - 48px);margin-left:0;}
+    .era.alt .era-content{margin-left:calc(50% + 48px);}
+  }
+  .era-num{
+    font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px;
+  }
+  .era h2{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.1;text-transform:uppercase;}
+  .era .role{margin-top:8px;font-size:14px;color:var(--muted);font-weight:600;}
+  .era .role b{color:var(--text);}
+  .era p.desc{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.65;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .chip{
+    font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;
+    background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+    color:var(--text);
+  }
+  .era-moba{--accent:var(--moba);}
+  .era-horde{--accent:var(--horde);}
+  .era-br{--accent:var(--br);}
+  .era-events{--accent:var(--events);}
+
+  .play-btn{
+    display:inline-block;margin-top:18px;padding:11px 22px;border-radius:10px;
+    background:var(--moba);color:#1a0533;font-weight:800;font-size:13px;
+    letter-spacing:1px;text-transform:uppercase;text-decoration:none;
+    box-shadow:0 0 22px rgba(168,85,247,.45);transition:transform .15s;
+  }
+  .play-btn:hover{transform:translateY(-2px);}
+
+  /* ---------- GAME PANEL ---------- */
+  .game-panel{
+    position:relative;z-index:3;margin-bottom:110px;
+    background:var(--bg-panel);
+    border:1px solid rgba(168,85,247,.35);
+    border-radius:16px;padding:20px;
+    box-shadow:0 0 40px rgba(168,85,247,.15);
+  }
+  .game-panel h3{
+    font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--moba);
+    font-weight:700;margin-bottom:4px;
+  }
+  .game-panel .sub{color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .game-wrap{position:relative;border-radius:10px;overflow:hidden;background:#070a10;}
+  #gameCanvas{display:block;width:100%;height:auto;cursor:crosshair;}
+  .game-overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    background:rgba(7,10,16,.88);text-align:center;padding:24px;z-index:5;
+  }
+  .game-overlay h4{font-size:clamp(22px,4vw,34px);font-weight:900;text-transform:uppercase;letter-spacing:1px;}
+  .game-overlay p{color:var(--muted);margin-top:10px;font-size:14px;line-height:1.7;max-width:520px;}
+  .game-overlay p b{color:var(--text);}
+  .game-overlay .key{
+    display:inline-block;background:#1c2436;border:1px solid rgba(255,255,255,.2);
+    border-radius:5px;padding:1px 8px;font-weight:700;font-size:12px;color:var(--moba);
+  }
+  .game-overlay button{
+    margin-top:22px;padding:13px 34px;border:none;border-radius:10px;cursor:pointer;
+    background:var(--moba);color:#1a0533;font-weight:800;font-size:15px;
+    letter-spacing:1px;text-transform:uppercase;
+    box-shadow:0 0 26px rgba(168,85,247,.5);transition:transform .15s;
+  }
+  .game-overlay button:hover{transform:scale(1.05);}
+  .shop{
+    display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;
+  }
+  .shop .label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-right:4px;}
+  .shop button{
+    padding:9px 14px;border-radius:8px;border:1px solid rgba(251,191,36,.4);
+    background:rgba(251,191,36,.08);color:var(--text);font-weight:600;font-size:12.5px;
+    cursor:pointer;transition:background .15s;
+  }
+  .shop button:hover{background:rgba(251,191,36,.18);}
+  .shop button:disabled{opacity:.35;cursor:default;}
+  .hidden{display:none !important;}
+
+  /* ---------- HORDE THEME ---------- */
+  .horde-btn{background:var(--horde);color:#2b1000;box-shadow:0 0 22px rgba(249,115,22,.45);}
+  .horde-panel{border-color:rgba(249,115,22,.35);box-shadow:0 0 40px rgba(249,115,22,.15);}
+  .horde-panel h3{color:var(--horde);}
+  .horde-panel .game-overlay h4{color:var(--horde);}
+  .horde-panel .game-overlay button{background:var(--horde);color:#2b1000;box-shadow:0 0 26px rgba(249,115,22,.5);}
+  .horde-panel .game-overlay .key{color:var(--horde);}
+
+  /* ---------- BR THEME ---------- */
+  .br-btn{background:var(--br);color:#04262c;box-shadow:0 0 22px rgba(34,211,238,.45);}
+  .br-panel{border-color:rgba(34,211,238,.35);box-shadow:0 0 40px rgba(34,211,238,.15);}
+  .br-panel h3{color:var(--br);}
+  .br-panel .game-overlay h4{color:var(--br);}
+  .br-panel .game-overlay button{background:var(--br);color:#04262c;box-shadow:0 0 26px rgba(34,211,238,.5);}
+  .br-panel .game-overlay .key{color:var(--br);}
+
+  /* ---------- ABOUT / SKILLS ---------- */
+  section.block{max-width:960px;margin:0 auto;padding:40px 24px 90px;}
+  section.block h3{
+    font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);
+    margin-bottom:18px;font-weight:700;
+  }
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+  .card{
+    background:var(--bg-panel);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:22px;
+  }
+  .card h4{font-size:16px;margin-bottom:8px;}
+  .card p{color:var(--muted);font-size:14px;line-height:1.6;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;padding:70px 24px 60px;
+    border-top:1px solid rgba(255,255,255,.06);
+    background:radial-gradient(ellipse 60% 80% at 50% 100%, rgba(34,211,238,.08), transparent);
+  }
+  footer h2{font-size:clamp(26px,4vw,38px);font-weight:800;text-transform:uppercase;}
+  footer p{color:var(--muted);margin-top:12px;}
+  .contact-links{display:flex;gap:14px;justify-content:center;margin-top:26px;flex-wrap:wrap;}
+  .btn{
+    display:inline-block;padding:12px 26px;border-radius:10px;font-weight:700;font-size:14px;
+    text-decoration:none;letter-spacing:.5px;transition:transform .15s,box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--br);color:#04262c;box-shadow:0 0 24px rgba(34,211,238,.35);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.2);color:var(--text);}
+  footer .fine{margin-top:40px;font-size:12px;color:#556074;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">THA<span>KPA</span></div>
+  <ul>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#moba-game">Play</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="kicker">Senior Gameplay Designer · Epic Games</div>
+  <h1>Tha Kpa</h1>
+  <p class="tagline">Passion drives everything I design. <em>Finding the fun is always the first step.</em></p>
+  <div class="hero-stats">
+    <div class="stat"><b>11+</b><span>Years at Epic</span></div>
+    <div class="stat"><b>5</b><span>Game Modes Shipped</span></div>
+    <div class="stat"><b>9+</b><span>Live Events</span></div>
+  </div>
+  <div class="scroll-hint">▼ Scroll the journey</div>
+</header>
+
+<div class="timeline" id="journey">
+
+  <div class="era era-moba">
+    <div class="era-marker"></div>
+    <div class="era-content">
+      <div class="era-num">Chapter 01 · 2015 – 2017 · MOBA</div>
+      <h2>Paragon</h2>
+      <div class="role"><b>Competitive Design Analyst → Junior Designer</b> · Epic Games, Cary NC</div>
+      <p class="desc">Broke into the industry analyzing hero designs and competitive balance for Epic's third-person MOBA, then stepped up to hero design — crafting kits, abilities, and combat feel for a roster built around precision teamfights.</p>
+      <div class="chips">
+        <span class="chip">Hero Design</span>
+        <span class="chip">Competitive Analysis</span>
+        <span class="chip">Unreleased Hero</span>
+        <span class="chip">Balance & QA</span>
+      </div>
+      <a class="play-btn" href="#moba-game">▶ Play This Chapter</a>
+    </div>
+  </div>
+
+  <!-- ============ MOBA MINIGAME ============ -->
+  <div class="game-panel" id="moba-game">
+    <h3>Chapter 01 — Playable: Lane Breaker</h3>
+    <div class="sub">A single-lane MOBA built for this page. Level up, unlock the kit, and take down the tower before the waves overwhelm you.</div>
+    <div class="game-wrap">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <div class="game-overlay" id="startOverlay">
+        <h4 style="color:var(--moba)">Lane Breaker</h4>
+        <p>
+          <b>Right-click</b> to move · <span class="key">Q</span> throw a blade that stays where it lands ·
+          <span class="key">W</span> retract all blades for return damage ·
+          <span class="key">E</span> shadow-step toward your mouse (press again to swap back) ·
+          <span class="key">R</span> blade storm in all directions.<br><br>
+          Your minions push the lane and tank tower shots — follow them in, because your blades can't reach the tower from outside its attack range.<br>
+          The enemy champion <b>Riftbane</b> holds the lane with his own kit: dodge his fireballs, watch for his nova up close, and he'll dash to chase or escape. Killing him pays big gold — but he levels up with the waves.<br>
+          Kill enemy minions for <b>gold + EXP</b>. Each level unlocks a new skill. Enemy waves get harder — <b>destroy their tower before they destroy yours.</b>
+        </p>
+        <button id="startBtn">Enter the Lane</button>
+      </div>
+      <div class="game-overlay hidden" id="endOverlay">
+        <h4 id="endTitle">Tower Destroyed</h4>
+        <p id="endText"></p>
+        <button id="restartBtn">Play Again</button>
+      </div>
+    </div>
+    <div class="shop" id="shop">
+      <span class="label">🪙 Shop</span>
+      <button id="buyAd">+6 Attack — 60g</button>
+      <button id="buyHp">+40 Max HP — 60g</button>
+      <button id="buySpd">+15 Speed — 50g</button>
+      <span style="color:var(--muted);font-size:12px;margin-left:auto;">Blades also damage the tower — poke it down.</span>
+    </div>
+  </div>
+  <!-- ============ /MOBA MINIGAME ============ -->
+
+  <div class="era era-horde alt">
+    <div class="era-marker"></div>
+    <div class="era-content">
+      <div class="era-num">Chapter 02 · 2017 – 2018 · Survival Horde</div>
+      <h2>Fortnite<br>Save the World</h2>
+      <div class="role"><b>Gameplay Designer I</b> · Epic Games, Cary NC</div>
+      <p class="desc">Moved into PvE horde survival as a Hero Designer, owning the gameplay identity of the Constructor and Ninja classes — how they build, fight, and hold the line against the Storm.</p>
+      <div class="chips">
+        <span class="chip">Constructor Gameplay</span>
+        <span class="chip">Ninja Gameplay</span>
+        <span class="chip">Class Design</span>
+        <span class="chip">PvE Combat</span>
+      </div>
+      <a class="play-btn horde-btn" href="#horde-game">▶ Play This Chapter</a>
+    </div>
+  </div>
+
+  <!-- ============ HORDE MINIGAME ============ -->
+  <div class="game-panel horde-panel" id="horde-game">
+    <h3>Chapter 02 — Playable: Storm Holdout</h3>
+    <div class="sub">A Constructor's horde survival. Build, fortify, and hold the Storm Shield through 10 waves.</div>
+    <div class="game-wrap">
+      <canvas id="hCanvas" width="960" height="540"></canvas>
+      <div class="game-overlay" id="hStart">
+        <h4>Storm Holdout</h4>
+        <p>
+          <b>Right-click</b> to move · <span class="key">Q</span> ground slam (knockback) ·
+          <span class="key">W</span> build a wall at your cursor ·
+          <span class="key">E</span> deploy an auto-turret ·
+          <span class="key">R</span> B.A.S.E. Overcharge — repairs base &amp; walls and electrifies the perimeter.<br><br>
+          Husks spawn from every edge and want your <b>Storm Shield</b>. Runners hunt <b>you</b>; Smashers eat walls.
+          Kills drop <b>materials</b> for upgrades. <b>Survive 10 waves to win.</b>
+        </p>
+        <button id="hStartBtn">Start the Defense</button>
+      </div>
+      <div class="game-overlay hidden" id="hEnd">
+        <h4 id="hEndTitle">Storm Shield Secure</h4>
+        <p id="hEndText"></p>
+        <button id="hRestartBtn">Play Again</button>
+      </div>
+    </div>
+    <div class="shop">
+      <span class="label">🔧 Build Shop</span>
+      <button id="hBuyAtk">+6 Attack — 60m</button>
+      <button id="hBuyWall">+60 Wall HP &amp; repair — 70m</button>
+      <button id="hBuyLen">+1 Wall length — 80m</button>
+      <button id="hBuyTurret">+6s Turret time — 75m</button>
+      <button id="hBuyCdr">−8% Cooldowns — 70m</button>
+      <button id="hBuyRad">+12% Ability radius — 65m</button>
+      <button id="hBuyBase">Repair Base +100 — 90m</button>
+      <span style="color:var(--muted);font-size:12px;margin-left:auto;">Walls funnel husks. Turrets hold the flanks.</span>
+    </div>
+  </div>
+  <!-- ============ /HORDE MINIGAME ============ -->
+
+  <div class="era era-br">
+    <div class="era-marker"></div>
+    <div class="era-content">
+      <div class="era-num">Chapter 03 · 2020 – 2023 · Battle Royale</div>
+      <h2>Fortnite BR<br>Items & Vehicles</h2>
+      <div class="role"><b>Gameplay Designer III → Senior Gameplay Designer III</b> · Epic Games, Cary NC</div>
+      <p class="desc">Designed the items and vehicles millions fought over — from corrupted map-changing mechanics to an entire garage of rides, plus the car cosmetics system that let players make them their own.</p>
+      <div class="chips">
+        <span class="chip">Grapple Blade</span>
+        <span class="chip">Armored Battle Bus</span>
+        <span class="chip">Victory Crown Rogue</span>
+        <span class="chip">Trail Thrasher</span>
+        <span class="chip">Nitro Drifter</span>
+        <span class="chip">Grandeur Trailsmasher</span>
+        <span class="chip">Corruption Cubes</span>
+        <span class="chip">Unstable Bow</span>
+        <span class="chip">Recycler</span>
+        <span class="chip">Donation Stations</span>
+        <span class="chip">Car Cosmetics</span>
+      </div>
+      <a class="play-btn br-btn" href="#br-game">▶ Play This Chapter</a>
+    </div>
+  </div>
+
+  <!-- ============ BR MINIGAME ============ -->
+  <div class="game-panel br-panel" id="br-game">
+    <h3>Chapter 03 — Playable: Last Circle</h3>
+    <div class="sub">A 100-player battle royale. Outgun 99 opponents, outrun the storm, and take the crown — on foot, on a bike, or sideways in a car.</div>
+    <div class="game-wrap">
+      <canvas id="bCanvas" width="960" height="540"></canvas>
+      <div class="game-overlay" id="bStart">
+        <h4>Last Circle</h4>
+        <p>
+          <span class="key">WASD</span> move · aim with mouse · <b>hold click</b> to fire ·
+          <span class="key">1–5</span> item bar · <span class="key">E</span> pick up loot · <span class="key">G</span> quick grenade ·
+          <span class="key">F</span> enter/exit vehicles.<br><br>
+          Glowing crates hold <b>SMGs, Snipers, and Medkits</b> — grab them with E and swap between slots. A full bar swaps with whatever you're holding.
+          Boxes and boulders are <b>destructible cover</b>: duck behind them, shoot through them, or plow a car straight through.<br>
+          <b>Bikes</b> are fast and let you shoot and throw grenades while riding.
+          <b>Cars</b> are faster and hit harder — hold <span class="key">SPACE</span> at speed to <b>drift</b> for a boost.
+          The storm shrinks until only one remains. It's a true <b>free-for-all</b> — the 99 AI hunt each other as hard as they hunt you. Third-party a fight, or let them thin the herd.
+        </p>
+        <button id="bStartBtn">Drop In</button>
+      </div>
+      <div class="game-overlay hidden" id="bEnd">
+        <h4 id="bEndTitle">#1 — LAST ONE STANDING</h4>
+        <p id="bEndText"></p>
+        <button id="bRestartBtn">Drop Again</button>
+      </div>
+    </div>
+    <div class="shop">
+      <span style="color:var(--muted);font-size:12px;">Run AI over with vehicles for eliminations. The storm deals more damage every phase — keep moving.</span>
+    </div>
+  </div>
+  <!-- ============ /BR MINIGAME ============ -->
+
+  <div class="era era-events alt">
+    <div class="era-marker"></div>
+    <div class="era-content">
+      <div class="era-num">Chapter 04 · 2018 – Present · Live Events</div>
+      <h2>Fortnite<br>Live Events</h2>
+      <div class="role"><b>Gameplay Designer II → Senior Gameplay Designer IV</b> · Epic Games, Cary NC</div>
+      <p class="desc">Designed one-time-only moments watched by tens of millions — record-breaking in-game concerts, island-ending finales, and story-driven spectacles. Currently also shaping Lego Fortnite gameplay: Brick Life, the Rune System, Star Wars ranged weapons, and Trinkets.</p>
+      <div class="chips">
+        <span class="chip">Travis Scott's Astronomical</span>
+        <span class="chip">The Device</span>
+        <span class="chip">The End</span>
+        <span class="chip">Live at Risky Reels</span>
+        <span class="chip">The Final Showdown</span>
+        <span class="chip">Shattered</span>
+        <span class="chip">Zero Hour</span>
+        <span class="chip">Super Showdown</span>
+        <span class="chip">Death Star Sabotage</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<section class="block" id="skills">
+  <h3>Toolkit</h3>
+  <div class="cards">
+    <div class="card"><h4>🎮 Game Design</h4><p>A decade of shipped gameplay across MOBA, PvE survival, battle royale, and live spectacle — always starting from "where's the fun?"</p></div>
+    <div class="card"><h4>⚙️ Unreal Engine</h4><p>Deep hands-on experience designing and implementing gameplay in Unreal Engine on some of the biggest live titles in the world.</p></div>
+    <div class="card"><h4>📋 Live Production</h4><p>JIRA-driven development on fast live-service cadences — shipping events and content to hundreds of millions of players.</p></div>
+    <div class="card"><h4>🎓 Education</h4><p>Associate of Arts, Simulation and Game Design — Wake Technical Community College (2012–2015).</p></div>
+  </div>
+</section>
+
+<footer id="contact">
+  <h2>Let's Build Something Fun</h2>
+  <p>Raleigh, North Carolina · Senior Gameplay Designer at Epic Games</p>
+  <div class="contact-links">
+    <a class="btn btn-primary" href="mailto:thakpa7@gmail.com">Email Me</a>
+    <a class="btn btn-ghost" href="https://www.linkedin.com/in/tha-kpa-6362bb99" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+  <p class="fine">© 2026 Tha Kpa · Game titles referenced are trademarks of their respective owners.</p>
+</footer>
+
+<script>
+/* ---------- timeline reveal ---------- */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.era').forEach(el => obs.observe(el));
+
+/* ==================================================
+   LANE BREAKER — single-lane MOBA minigame
+   ================================================== */
+(() => {
+const cv = document.getElementById('gameCanvas');
+const ctx = cv.getContext('2d');
+const W = 960, H = 540;
+const startOverlay = document.getElementById('startOverlay');
+const endOverlay = document.getElementById('endOverlay');
+const endTitle = document.getElementById('endTitle');
+const endText = document.getElementById('endText');
+
+const LEVEL_XP = [0, 60, 150, 280, 450, 660, 920, 1250]; // xp needed to REACH level i+1
+const MAX_SKILL_LEVEL = 4;
+const SKILLS = [
+  { key:'Q', name:'Blade Toss',   cd:2.5, unlock:1 },
+  { key:'W', name:'Recall',       cd:5,   unlock:2 },
+  { key:'E', name:'Shadow Step',  cd:9,   unlock:3 },
+  { key:'R', name:'Blade Storm',  cd:20,  unlock:4 },
+];
+
+let S = null;           // game state
+let running = false;
+let last = 0;
+let mouse = { x: W/2, y: H/2 };
+
+function newEhero(){
+  return {
+    x: W-150, y: H/2, r: 16, level: 1,
+    hp: 240, maxhp: 240, regen: 4, spd: 200, ad: 12,
+    aaCd: 0, cds: { fb: 2.5, nova: 4, dash: 3 },
+    alive: true, dead: false, respawn: 0,
+  };
+}
+
+function newState(){
+  return {
+    t: 0,
+    player: {
+      x: 130, y: H/2, r: 16,
+      hp: 220, maxhp: 220, regen: 3,
+      spd: 220, ad: 14,
+      aaCd: 0, aaRange: 170, aaRate: 0.8,
+      level: 1, xp: 0, gold: 0,
+      haste: 0,
+      cds: [0,0,0,0],
+      alive: true, respawn: 0,
+      target: null, // move target {x,y}
+    },
+    shadow: null,        // {x,y,t}
+    blades: [],          // {x,y,tx,ty,state,hit:Set,ang}
+    minions: [],
+    orbs: [],            // tower + minion projectiles
+    shots: [],           // enemy hero skillshots (dodgeable)
+    rings: [],           // AoE visuals
+    ehero: newEhero(),   // the AI champion
+    floats: [],          // floating text
+    sparks: [],
+    tower:  { x: W-70, y: H/2, hp: 1600, maxhp: 1600, range: 275, atk: 0, w: 46, h: 110 },
+    ptower: { x: 70,   y: H/2, hp: 1250, maxhp: 1250, range: 250, atk: 0, w: 46, h: 110 },
+    wave: 0, waveT: 2.5,
+    over: false, won: false,
+    kills: 0,
+  };
+}
+
+/* ---------- helpers ---------- */
+const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+function addFloat(x,y,txt,col){ S.floats.push({x,y,txt,col,t:1}); }
+function addSparks(x,y,col,n=6){
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = 60+Math.random()*140;
+    S.sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,col});
+  }
+}
+function xpForNext(lv){ return lv < LEVEL_XP.length ? LEVEL_XP[lv] : Infinity; }
+
+function gainXp(amt){
+  const p = S.player;
+  p.xp += amt;
+  while (p.xp >= xpForNext(p.level)) {
+    p.level++;
+    p.maxhp += 25; p.hp = Math.min(p.maxhp, p.hp + 60);
+    p.ad += 3;
+    addFloat(p.x, p.y-30, 'LEVEL ' + p.level + '!', '#fbbf24');
+    addSparks(p.x, p.y, '#fbbf24', 14);
+    const sk = SKILLS.find(s => s.unlock === p.level);
+    if (sk) addFloat(p.x, p.y-52, sk.key + ' — ' + sk.name + ' unlocked!', '#a855f7');
+  }
+}
+
+function damageTowerObj(tw, dmg, isEnemyTower){
+  if (S.over) return;
+  tw.hp -= dmg;
+  if (tw.hp <= 0) { tw.hp = 0; isEnemyTower ? win() : lose(); }
+}
+function damageTower(dmg){ // player damage vs enemy tower
+  const reduced = dmg * 0.7;   // towers are armored against hero damage — bring your minions
+  addFloat(S.tower.x, S.tower.y - 70, '-' + Math.round(reduced), '#22d3ee');
+  addSparks(S.tower.x, S.tower.y - 20, '#f43f5e', 4);
+  damageTowerObj(S.tower, reduced, true);
+}
+
+function damageMinion(m, dmg, credit = 'player'){
+  m.hp -= dmg;
+  if (credit === 'player') addFloat(m.x, m.y - 18, '-' + Math.round(dmg), '#e8ecf4');
+  if (m.hp <= 0 && !m.dead) {
+    m.dead = true;
+    if (m.team === 'enemy') {
+      S.kills++;
+      const g = credit === 'player' ? m.gold : Math.round(m.gold * 0.6);
+      const xp = credit === 'player' ? m.xp : Math.round(m.xp * 0.7);
+      S.player.gold += g;
+      gainXp(xp);
+      addFloat(m.x, m.y - 34, '+' + g + 'g', '#fbbf24');
+      addSparks(m.x, m.y, '#f97316', 8);
+    } else {
+      addSparks(m.x, m.y, '#22d3ee', 6);
+    }
+  }
+}
+
+function damagePlayer(dmg){
+  const p = S.player;
+  if (!p.alive || S.over) return;
+  p.hp -= dmg;
+  addSparks(p.x, p.y, '#f43f5e', 5);
+  if (p.hp <= 0) {
+    p.hp = 0; p.alive = false; p.respawn = 4;
+    S.shadow = null;
+    addFloat(p.x, p.y - 30, 'SLAIN', '#f43f5e');
+  }
+}
+
+function lose(){
+  S.over = true; S.won = false;
+  endTitle.textContent = 'Your Tower Has Fallen';
+  endTitle.style.color = 'var(--events)';
+  endText.innerHTML = 'The enemy wave broke through.<br>' +
+    'Time: <b>' + Math.round(S.t) + 's</b> · Wave reached: <b>' + S.wave + '</b> · Minions slain: <b>' + S.kills + '</b> · Level: <b>' + S.player.level + '</b>';
+  setTimeout(()=> endOverlay.classList.remove('hidden'), 900);
+}
+
+function addRing(x, y, maxr, col){ S.rings.push({ x, y, r: 12, maxr, t: .45, col }); }
+
+function damageEhero(dmg, credit = 'player'){
+  const eh = S.ehero;
+  if (!eh.alive || S.over) return;
+  eh.hp -= dmg;
+  if (credit === 'player') addFloat(eh.x, eh.y - 24, '-' + Math.round(dmg), '#e8ecf4');
+  if (eh.hp <= 0) {
+    eh.hp = 0; eh.alive = false; eh.dead = true;
+    eh.respawn = 6 + eh.level;
+    const g = 120 + 15*eh.level, xp = 80 + 10*eh.level;
+    if (credit === 'player') {
+      S.player.gold += g; gainXp(xp);
+      addFloat(eh.x, eh.y - 42, 'HERO SLAIN +' + g + 'g', '#fbbf24');
+    } else {
+      S.player.gold += Math.round(g*0.5); gainXp(Math.round(xp*0.5));
+      addFloat(eh.x, eh.y - 42, 'ENEMY HERO DOWN', '#fbbf24');
+    }
+    addSparks(eh.x, eh.y, '#f43f5e', 16);
+  }
+}
+
+function win(){
+  S.over = true; S.won = true;
+  endTitle.textContent = 'Tower Destroyed';
+  endTitle.style.color = 'var(--gold)';
+  endText.innerHTML = 'Chapter 01 complete — the lane is yours.<br>' +
+    'Time: <b>' + Math.round(S.t) + 's</b> · Wave reached: <b>' + S.wave + '</b> · Minions slain: <b>' + S.kills + '</b> · Level: <b>' + S.player.level + '</b>';
+  setTimeout(()=> endOverlay.classList.remove('hidden'), 900);
+}
+
+/* ---------- skills ---------- */
+function spawnBlade(fromX, fromY, tx, ty){
+  const d = Math.hypot(tx-fromX, ty-fromY) || 1;
+  S.blades.push({
+    x: fromX, y: fromY, tx, ty,
+    ang: Math.atan2(ty-fromY, tx-fromX),
+    state: 'fly', hit: new Set(),
+  });
+}
+
+function castQ(){
+  const p = S.player;
+  if (p.level < 1 || p.cds[0] > 0 || !p.alive) return;
+  const active = S.blades.filter(b => b.state !== 'return').length;
+  if (active >= 8) { addFloat(p.x, p.y-30, 'Max blades — press W!', '#8b96ab'); return; }
+  p.cds[0] = SKILLS[0].cd;
+  // Q max range is shorter than the tower's attack range — you must step in to poke
+  const QR = 230;
+  let tx = mouse.x, ty = mouse.y;
+  const qd = Math.hypot(tx - p.x, ty - p.y);
+  if (qd > QR) { tx = p.x + (tx - p.x) / qd * QR; ty = p.y + (ty - p.y) / qd * QR; }
+  spawnBlade(p.x, p.y, tx, ty);
+}
+
+function castW(){
+  const p = S.player;
+  if (p.level < 2 || p.cds[1] > 0 || !p.alive) return;
+  if (!S.blades.length) return;
+  p.cds[1] = SKILLS[1].cd;
+  S.blades.forEach(b => { b.state = 'return'; b.hit = new Set(); });
+  p.haste = 3; // recalling your blades quickens your step
+  addFloat(p.x, p.y - 30, '+SPEED', '#22d3ee');
+  addSparks(p.x, p.y, '#22d3ee', 8);
+}
+
+function castE(){
+  const p = S.player;
+  if (p.level < 3 || !p.alive) return;
+  if (S.shadow) {
+    // swap back
+    const s = S.shadow;
+    addSparks(p.x, p.y, '#a855f7', 8);
+    p.x = s.x; p.y = s.y;
+    S.shadow = null;
+    addSparks(p.x, p.y, '#a855f7', 8);
+    return;
+  }
+  if (p.cds[2] > 0) return;
+  p.cds[2] = SKILLS[2].cd;
+  const dx = mouse.x - p.x, dy = mouse.y - p.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const step = 175;
+  S.shadow = { x: p.x, y: p.y, t: 4 };
+  p.x = Math.max(20, Math.min(W-20, p.x + dx/d*step));
+  p.y = Math.max(20, Math.min(H-20, p.y + dy/d*step));
+  p.target = null;
+  addSparks(p.x, p.y, '#a855f7', 10);
+}
+
+function castR(){
+  const p = S.player;
+  if (p.level < MAX_SKILL_LEVEL || p.cds[3] > 0 || !p.alive) return;
+  p.cds[3] = SKILLS[3].cd;
+  const n = 12, rad = 210;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    spawnBlade(p.x, p.y, p.x + Math.cos(a)*rad, p.y + Math.sin(a)*rad);
+  }
+  addSparks(p.x, p.y, '#a855f7', 20);
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  if (S.over) { updateFx(dt); return; }
+  S.t += dt;
+  const p = S.player;
+
+  // respawn
+  if (!p.alive) {
+    p.respawn -= dt;
+    if (p.respawn <= 0) {
+      p.alive = true; p.hp = p.maxhp;
+      p.x = 130; p.y = H/2; p.target = null;
+      addFloat(p.x, p.y-30, 'RESPAWNED', '#22d3ee');
+    }
+  }
+
+  // player move + regen + cds
+  p.haste = Math.max(0, p.haste - dt);
+  if (p.alive) {
+    p.hp = Math.min(p.maxhp, p.hp + p.regen*dt);
+    if (p.target) {
+      const d = dist(p, p.target);
+      const spd = p.spd * (p.haste > 0 ? 1.35 : 1);
+      if (d < 6) p.target = null;
+      else {
+        p.x += (p.target.x-p.x)/d * spd * dt;
+        p.y += (p.target.y-p.y)/d * spd * dt;
+      }
+    }
+  }
+  for (let i=0;i<4;i++) p.cds[i] = Math.max(0, p.cds[i]-dt);
+
+  // shadow timer
+  if (S.shadow) { S.shadow.t -= dt; if (S.shadow.t <= 0) S.shadow = null; }
+
+  // auto attack nearest minion
+  p.aaCd -= dt;
+  if (p.alive && p.aaCd <= 0) {
+    let best = null, bd = p.aaRange, aaKind = 'minion';
+    S.minions.forEach(m => { if (m.dead || m.team !== 'enemy') return; const d = dist(p,m); if (d < bd) { bd = d; best = m; } });
+    if (S.ehero.alive) { const d = dist(p, S.ehero); if (d < bd) { bd = d; best = S.ehero; aaKind = 'ehero'; } }
+    if (best) {
+      p.aaCd = p.aaRate;
+      S.orbs.push({ x:p.x, y:p.y, tgt:best, kind:aaKind, spd:480, dmg:p.ad, col:'#c4b5fd', credit:'player' });
+    }
+  }
+
+  // waves — both teams spawn; enemy minions get harder every wave
+  S.waveT -= dt;
+  if (S.waveT <= 0) {
+    S.wave++;
+    S.waveT = 11;
+    const eCount = 3 + Math.floor(S.wave/3);
+    for (let i=0;i<eCount;i++) spawnMinion('enemy', i, eCount);
+    const aCount = 3 + Math.floor(S.wave/4);
+    for (let i=0;i<aCount;i++) spawnMinion('ally', i, aCount);
+    addFloat(W/2, H/2-140, 'WAVE ' + S.wave, '#f97316');
+  }
+
+  // minions — fight the opposing wave, then push the opposing tower
+  S.minions.forEach(m => {
+    if (m.dead) return;
+    const isEnemy = m.team === 'enemy';
+    // nearest opposing unit in aggro range
+    let tgt = null, td = 160;
+    S.minions.forEach(o => {
+      if (o.dead || o.team === m.team) return;
+      const d = dist(m, o); if (d < td) { td = d; tgt = o; }
+    });
+    if (isEnemy && p.alive) { const d = dist(m, p); if (d < td) { td = d; tgt = p; } }
+    if (!isEnemy && S.ehero.alive) { const d = dist(m, S.ehero); if (d < td) { td = d; tgt = S.ehero; } }
+    const foeTower = isEnemy ? S.ptower : S.tower;
+    if (tgt) {
+      const d = dist(m, tgt);
+      if (d > 30) {
+        m.x += (tgt.x-m.x)/d * m.spd * dt;
+        m.y += (tgt.y-m.y)/d * m.spd * dt;
+      } else {
+        m.atkT -= dt;
+        if (m.atkT <= 0) {
+          m.atkT = 1;
+          if (tgt === p) damagePlayer(m.dmg);
+          else if (tgt === S.ehero) damageEhero(m.dmg, 'ally');
+          else damageMinion(tgt, m.dmg, isEnemy ? 'enemy' : 'ally');
+        }
+      }
+    } else if (Math.abs(m.x - foeTower.x) < 58 && Math.abs(m.y - foeTower.y) < 85) {
+      m.atkT -= dt;
+      if (m.atkT <= 0) {
+        m.atkT = 1;
+        damageTowerObj(foeTower, m.dmg, !isEnemy);
+        addSparks(foeTower.x, foeTower.y + 40, isEnemy ? '#f43f5e' : '#22d3ee', 3);
+      }
+    } else {
+      m.x += (isEnemy ? -1 : 1) * m.spd * dt;
+      m.y += (H/2 - m.y) * 0.3 * dt; // drift back toward the lane
+    }
+  });
+  S.minions = S.minions.filter(m => !m.dead);
+
+  // towers — prioritize minions, enemy tower falls back to the player
+  towerAI(S.tower, 'ally', true, dt);
+  towerAI(S.ptower, 'enemy', false, dt);
+
+  // enemy champion
+  eheroAI(dt);
+
+  // enemy skillshots — dodgeable; your minions can body-block
+  S.shots.forEach(sh => {
+    sh.life -= dt;
+    sh.x += sh.vx*dt; sh.y += sh.vy*dt;
+    if (sh.life <= 0 || sh.x < -10 || sh.x > W+10 || sh.y < -10 || sh.y > H+10) { sh.done = true; return; }
+    if (p.alive && Math.hypot(p.x-sh.x, p.y-sh.y) < p.r + 8) { sh.done = true; damagePlayer(sh.dmg); return; }
+    for (const m of S.minions) {
+      if (!m.dead && m.team === 'ally' && Math.hypot(m.x-sh.x, m.y-sh.y) < m.r + 7) {
+        sh.done = true; damageMinion(m, sh.dmg, 'enemy'); return;
+      }
+    }
+  });
+  S.shots = S.shots.filter(sh => !sh.done);
+
+  // orbs (homing)
+  S.orbs.forEach(o => {
+    const t = o.tgt;
+    const gone = o.kind === 'player' ? !p.alive : (!t || t.dead);
+    if (gone) { o.done = true; return; }
+    const tx = o.kind === 'player' ? p.x : t.x;
+    const ty = o.kind === 'player' ? p.y : t.y;
+    const d = Math.hypot(tx-o.x, ty-o.y);
+    if (d < 16) {
+      o.done = true;
+      if (o.kind === 'player') damagePlayer(o.dmg);
+      else if (o.kind === 'ehero') damageEhero(o.dmg, o.credit);
+      else damageMinion(t, o.dmg, o.credit);
+    } else {
+      o.x += (tx-o.x)/d * o.spd * dt;
+      o.y += (ty-o.y)/d * o.spd * dt;
+    }
+  });
+  S.orbs = S.orbs.filter(o => !o.done);
+
+  // blades
+  const bladeSpd = 560, retSpd = 640;
+  S.blades.forEach(b => {
+    if (b.state === 'fly') {
+      const d = Math.hypot(b.tx-b.x, b.ty-b.y);
+      const step = bladeSpd*dt;
+      if (d <= step) { b.x = b.tx; b.y = b.ty; b.state = 'ground'; }
+      else { b.x += (b.tx-b.x)/d*step; b.y += (b.ty-b.y)/d*step; }
+      bladeHits(b, 22 + p.ad, 'fly');
+    } else if (b.state === 'return') {
+      const d = Math.hypot(p.x-b.x, p.y-b.y);
+      const step = retSpd*dt;
+      b.ang += 14*dt;
+      if (d <= step + 14) b.done = true;
+      else { b.x += (p.x-b.x)/d*step; b.y += (p.y-b.y)/d*step; }
+      bladeHits(b, 34 + p.ad*1.4, 'return');
+    }
+  });
+  S.blades = S.blades.filter(b => !b.done);
+
+  updateFx(dt);
+}
+
+function spawnMinion(team, i, count){
+  const isEnemy = team === 'enemy';
+  const scale = 1 + (S.wave-1) * (isEnemy ? 0.34 : 0.12);
+  S.minions.push({
+    team,
+    x: isEnemy ? W-125 : 125,
+    y: H/2 + (i - (count-1)/2)*42 + (Math.random()*14-7),
+    r: 13,
+    spd: isEnemy ? 66 + S.wave*3 : 72,
+    hp: 45*scale, maxhp: 45*scale,
+    dmg: isEnemy ? 9 + S.wave*2 : 8 + S.wave,
+    atkT: Math.random()*0.5,
+    gold: 18 + S.wave*2, xp: 22,
+    dead: false,
+    id: team + S.wave + '_' + i + '_' + Math.random().toString(36).slice(2,6),
+  });
+}
+
+function towerAI(tw, targetTeam, isEnemyTower, dt){
+  const p = S.player;
+  let tgt = null, td = tw.range;
+  S.minions.forEach(m => {
+    if (m.dead || m.team !== targetTeam) return;
+    const d = dist(tw, m); if (d < td) { td = d; tgt = m; }
+  });
+  let kind = 'minion';
+  if (!isEnemyTower && S.ehero.alive) {
+    const d = dist(tw, S.ehero);
+    if (d < td) { td = d; tgt = S.ehero; kind = 'ehero'; }
+  }
+  if (!tgt && isEnemyTower && p.alive && dist(tw, p) < tw.range) { tgt = p; kind = 'player'; }
+  tw.atk -= dt;
+  if (tgt && tw.atk <= 0) {
+    tw.atk = 1.15;
+    S.orbs.push({
+      x: tw.x, y: tw.y-40, tgt, kind,
+      spd: 330, dmg: isEnemyTower ? 62 : 55,
+      col: isEnemyTower ? '#f43f5e' : '#22d3ee',
+      credit: isEnemyTower ? 'enemy' : 'tower',
+    });
+  }
+}
+
+/* ---------- enemy champion: RIFTBANE ---------- */
+function fireShot(x, y, ang, dmg){
+  S.shots.push({ x, y, vx: Math.cos(ang)*380, vy: Math.sin(ang)*380, dmg, life: 1.4 });
+}
+
+function castEnemyFireball(){
+  const eh = S.ehero, p = S.player;
+  eh.cds.fb = 2.7;
+  const ang = Math.atan2(p.y - eh.y, p.x - eh.x);
+  const dmg = 26 + eh.ad;
+  if (eh.level >= 6)      for (let i=-2;i<=2;i++) fireShot(eh.x, eh.y, ang + i*0.14, dmg);
+  else if (eh.level >= 4) for (let i=-1;i<=1;i++) fireShot(eh.x, eh.y, ang + i*0.14, dmg);
+  else fireShot(eh.x, eh.y, ang, dmg);
+}
+
+function castEnemyNova(){
+  const eh = S.ehero, p = S.player;
+  eh.cds.nova = 7;
+  addRing(eh.x, eh.y, 140, '#f43f5e');
+  const dmg = 32 + eh.ad;
+  if (p.alive && dist(eh, p) < 140) damagePlayer(dmg);
+  S.minions.forEach(m => { if (!m.dead && m.team === 'ally' && dist(eh, m) < 140) damageMinion(m, dmg, 'enemy'); });
+}
+
+function enemyDash(away){
+  const eh = S.ehero, p = S.player;
+  eh.cds.dash = 6;
+  const ang = Math.atan2(p.y - eh.y, p.x - eh.x) + (away ? Math.PI : 0);
+  addSparks(eh.x, eh.y, '#f43f5e', 8);
+  eh.x = Math.max(20, Math.min(W-20, eh.x + Math.cos(ang)*180));
+  eh.y = Math.max(20, Math.min(H-20, eh.y + Math.sin(ang)*180));
+  addSparks(eh.x, eh.y, '#f43f5e', 8);
+}
+
+function eheroAI(dt){
+  const eh = S.ehero, p = S.player;
+  // respawn
+  if (!eh.alive) {
+    eh.respawn -= dt;
+    if (eh.respawn <= 0) {
+      eh.alive = true; eh.dead = false;
+      eh.hp = eh.maxhp;
+      eh.x = W-150; eh.y = H/2;
+      addFloat(eh.x, eh.y - 30, 'RIFTBANE RETURNS', '#f43f5e');
+    }
+    return;
+  }
+  // levels with the waves
+  const lvl = Math.min(6, 1 + Math.floor(S.wave/2));
+  if (lvl > eh.level) {
+    const d = lvl - eh.level;
+    eh.level = lvl;
+    eh.maxhp += 45*d; eh.hp = Math.min(eh.maxhp, eh.hp + 45*d);
+    eh.ad += 4*d;
+    addFloat(eh.x, eh.y - 30, 'RIFTBANE LEVEL ' + lvl, '#f43f5e');
+  }
+  eh.hp = Math.min(eh.maxhp, eh.hp + eh.regen*dt);
+  for (const k in eh.cds) eh.cds[k] = Math.max(0, eh.cds[k] - dt);
+  eh.aaCd -= dt;
+
+  const dp = p.alive ? dist(eh, p) : Infinity;
+  const low = eh.hp < eh.maxhp*0.25;
+  let mvx = 0, mvy = 0;
+
+  if (low) {
+    // retreat to own tower and heal
+    const tx = S.tower.x - 70, ty = S.tower.y;
+    const d = Math.hypot(tx - eh.x, ty - eh.y);
+    if (d > 30) { mvx = (tx - eh.x)/d; mvy = (ty - eh.y)/d; }
+    else eh.hp = Math.min(eh.maxhp, eh.hp + 18*dt);
+    if (dp < 150 && eh.cds.nova <= 0) castEnemyNova();
+    if (dp < 170 && eh.cds.dash <= 0) enemyDash(true);
+  } else if (dp < 430) {
+    // engage the player: kite at mid range
+    if (dp > 200) { mvx = (p.x - eh.x)/dp; mvy = (p.y - eh.y)/dp; }
+    else if (dp < 130) { mvx = (eh.x - p.x)/dp; mvy = (eh.y - p.y)/dp; }
+    if (eh.cds.fb <= 0 && dp < 400) castEnemyFireball();
+    if (eh.cds.nova <= 0 && dp < 120) castEnemyNova();
+    if (eh.cds.dash <= 0 && dp > 260 && eh.hp > eh.maxhp*0.6) enemyDash(false);
+    if (eh.aaCd <= 0 && dp < 160) {
+      eh.aaCd = 1;
+      S.orbs.push({ x:eh.x, y:eh.y, tgt:p, kind:'player', spd:420, dmg:eh.ad, col:'#fb7185' });
+    }
+  } else {
+    // push the lane: clear ally minions, then siege the player tower
+    let tgt = null, td = Infinity;
+    S.minions.forEach(m => { if (!m.dead && m.team === 'ally') { const d = dist(eh, m); if (d < td) { td = d; tgt = m; } } });
+    if (tgt) {
+      if (td > 150) { mvx = (tgt.x - eh.x)/td; mvy = (tgt.y - eh.y)/td; }
+      else if (eh.aaCd <= 0) {
+        eh.aaCd = 1;
+        S.orbs.push({ x:eh.x, y:eh.y, tgt, kind:'minion', spd:420, dmg:eh.ad, col:'#fb7185', credit:'enemy' });
+      }
+    } else {
+      const pt = S.ptower;
+      const d = dist(eh, pt);
+      if (d > 130) { mvx = (pt.x - eh.x)/d; mvy = (pt.y - eh.y)/d; }
+      else if (eh.aaCd <= 0) {
+        eh.aaCd = 1;
+        damageTowerObj(pt, eh.ad, false);
+        addSparks(pt.x, pt.y + 30, '#f43f5e', 3);
+      }
+    }
+  }
+  eh.x = Math.max(20, Math.min(W-20, eh.x + mvx*eh.spd*dt));
+  eh.y = Math.max(20, Math.min(H-20, eh.y + mvy*eh.spd*dt));
+}
+
+function bladeHits(b, dmg, phase){
+  // minions
+  S.minions.forEach(m => {
+    if (m.dead || m.team !== 'enemy' || b.hit.has(m.id)) return;
+    if (Math.hypot(m.x-b.x, m.y-b.y) < 22) { b.hit.add(m.id); damageMinion(m, dmg); }
+  });
+  // enemy hero
+  const eh = S.ehero;
+  if (eh.alive && !b.hit.has('ehero') && Math.hypot(eh.x-b.x, eh.y-b.y) < 26) {
+    b.hit.add('ehero'); damageEhero(dmg);
+  }
+  // tower
+  if (!b.hit.has('tower')) {
+    const tw = S.tower;
+    if (Math.abs(b.x-tw.x) < tw.w/2+10 && Math.abs(b.y-tw.y) < tw.h/2+10) {
+      b.hit.add('tower'); damageTower(dmg);
+      if (phase === 'fly') { b.state = 'ground'; b.tx = b.x; b.ty = b.y; }
+    }
+  }
+}
+
+function updateFx(dt){
+  S.floats.forEach(f => { f.t -= dt*0.9; f.y -= 26*dt; });
+  S.floats = S.floats.filter(f => f.t > 0);
+  S.rings.forEach(r => { r.t -= dt; r.r += (r.maxr - r.r) * 12 * dt; });
+  S.rings = S.rings.filter(r => r.t > 0);
+  S.sparks.forEach(s => { s.t -= dt; s.x += s.vx*dt; s.y += s.vy*dt; s.vx*=0.94; s.vy*=0.94; });
+  S.sparks = S.sparks.filter(s => s.t > 0);
+}
+
+/* ---------- draw ---------- */
+function draw(){
+  // ground
+  ctx.fillStyle = '#0b1018';
+  ctx.fillRect(0,0,W,H);
+  // lane
+  const laneG = ctx.createLinearGradient(0,H/2-90,0,H/2+90);
+  laneG.addColorStop(0,'rgba(168,85,247,0)');
+  laneG.addColorStop(.5,'rgba(168,85,247,.08)');
+  laneG.addColorStop(1,'rgba(168,85,247,0)');
+  ctx.fillStyle = laneG;
+  ctx.fillRect(0,H/2-90,W,180);
+  ctx.strokeStyle = 'rgba(255,255,255,.05)';
+  ctx.setLineDash([12,14]);
+  ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2); ctx.stroke();
+  ctx.setLineDash([]);
+  // deco dots
+  for (let i=0;i<14;i++){
+    const gx=(i*137)%W, gy=(i*211)%H;
+    ctx.fillStyle='rgba(255,255,255,.04)';
+    ctx.fillRect(gx,gy,3,3);
+  }
+
+  const p = S.player, tw = S.tower;
+
+  // enemy tower range ring
+  ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.range, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(244,63,94,.16)'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Q throw range ring (shorter than tower range)
+  if (p.alive) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 230, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(168,85,247,.12)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // move target marker
+  if (p.target && p.alive) {
+    ctx.beginPath(); ctx.arc(p.target.x, p.target.y, 7, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(34,211,238,.6)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // shadow
+  if (S.shadow) {
+    ctx.globalAlpha = 0.35 + 0.1*Math.sin(S.t*6);
+    drawHero(S.shadow.x, S.shadow.y, '#a855f7');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(168,85,247,.8)';
+    ctx.font = 'bold 11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(S.shadow.t.toFixed(1), S.shadow.x, S.shadow.y - 26);
+  }
+
+  // towers
+  drawTower(S.tower, '#f43f5e', ['#3f1d24','#7a2a3a'], 'ENEMY TOWER');
+  drawTower(S.ptower, '#22d3ee', ['#12303d','#1d5a6e'], 'YOUR TOWER');
+
+  // minions
+  S.minions.forEach(m => {
+    const isEnemy = m.team === 'enemy';
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI*2);
+    ctx.fillStyle = isEnemy ? '#c2410c' : '#0e7490'; ctx.fill();
+    ctx.strokeStyle = isEnemy ? '#f97316' : '#22d3ee'; ctx.lineWidth = 2; ctx.stroke();
+    // eyes
+    ctx.fillStyle = isEnemy ? '#ffd7b0' : '#c8f6ff';
+    ctx.fillRect(m.x-6,m.y-4,4,4); ctx.fillRect(m.x+2,m.y-4,4,4);
+    drawBar(m.x-14, m.y-m.r-10, 28, 4, m.hp/m.maxhp, isEnemy ? '#f97316' : '#22d3ee');
+  });
+
+  // blades
+  S.blades.forEach(b => {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.ang);
+    ctx.fillStyle = b.state==='ground' ? '#7c3aed' : '#c084fc';
+    ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(12,0); ctx.lineTo(-8,-5); ctx.lineTo(-4,0); ctx.lineTo(-8,5);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+
+  // orbs
+  S.orbs.forEach(o => {
+    ctx.beginPath(); ctx.arc(o.x, o.y, o.kind === 'player' ? 7 : 5, 0, Math.PI*2);
+    ctx.fillStyle = o.col; ctx.shadowColor = o.col; ctx.shadowBlur = 12;
+    ctx.fill(); ctx.shadowBlur = 0;
+  });
+
+  // enemy skillshots
+  S.shots.forEach(sh => {
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, 8, 0, Math.PI*2);
+    ctx.fillStyle = '#fb923c'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16;
+    ctx.fill(); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(sh.x, sh.y, 4, 0, Math.PI*2);
+    ctx.fillStyle = '#fef3c7'; ctx.fill();
+  });
+
+  // AoE rings
+  S.rings.forEach(r => {
+    ctx.globalAlpha = Math.max(0, r.t / 0.45);
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI*2);
+    ctx.strokeStyle = r.col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // enemy champion
+  const eh = S.ehero;
+  if (eh.alive) {
+    drawHero(eh.x, eh.y, '#f43f5e', p.x, p.y);
+    drawBar(eh.x-18, eh.y-eh.r-14, 36, 5, eh.hp/eh.maxhp, '#f43f5e');
+    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('RIFTBANE LV ' + eh.level, eh.x, eh.y - eh.r - 20);
+  }
+
+  // player
+  if (p.alive) {
+    drawHero(p.x, p.y, p.haste > 0 ? '#22d3ee' : '#a855f7');
+    drawBar(p.x-18, p.y-p.r-14, 36, 5, p.hp/p.maxhp, '#4ade80');
+  } else {
+    ctx.fillStyle = 'rgba(244,63,94,.9)';
+    ctx.font = 'bold 18px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Respawn in ' + Math.ceil(p.respawn), W/2, H/2-60);
+  }
+
+  // sparks
+  S.sparks.forEach(s => {
+    ctx.globalAlpha = Math.max(0, s.t/0.4);
+    ctx.fillStyle = s.col;
+    ctx.fillRect(s.x-2, s.y-2, 4, 4);
+    ctx.globalAlpha = 1;
+  });
+
+  // floats
+  S.floats.forEach(f => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.t));
+    ctx.fillStyle = f.col;
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(f.txt, f.x, f.y);
+    ctx.globalAlpha = 1;
+  });
+
+  drawHud();
+}
+
+function drawTower(tw, col, shades, label){
+  const tg = ctx.createLinearGradient(tw.x-tw.w/2,0,tw.x+tw.w/2,0);
+  tg.addColorStop(0,shades[0]); tg.addColorStop(.5,shades[1]); tg.addColorStop(1,shades[0]);
+  ctx.fillStyle = tg;
+  ctx.fillRect(tw.x-tw.w/2, tw.y-tw.h/2, tw.w, tw.h);
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(tw.x, tw.y-tw.h/2-10, 10+2*Math.sin(S.t*4), 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = col; ctx.globalAlpha = .5; ctx.lineWidth = 2;
+  ctx.strokeRect(tw.x-tw.w/2, tw.y-tw.h/2, tw.w, tw.h);
+  ctx.globalAlpha = 1;
+  drawBar(tw.x-45, tw.y-tw.h/2-34, 90, 9, tw.hp/tw.maxhp, col);
+  ctx.fillStyle='#8b96ab'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(label, tw.x, tw.y-tw.h/2-40);
+}
+
+function drawHero(x, y, col, fx, fy){
+  ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI*2);
+  ctx.fillStyle = col === '#f43f5e' ? '#3f1120' : '#2a1745'; ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 3;
+  ctx.shadowColor = col; ctx.shadowBlur = 14;
+  ctx.stroke(); ctx.shadowBlur = 0;
+  // face direction (defaults to mouse)
+  const a = Math.atan2((fy ?? mouse.y)-y, (fx ?? mouse.x)-x);
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(x+Math.cos(a)*8, y+Math.sin(a)*8, 4, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function drawBar(x, y, w, h, pct, col){
+  ctx.fillStyle = 'rgba(0,0,0,.6)';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = col;
+  ctx.fillRect(x, y, w*Math.max(0,pct), h);
+}
+
+function drawHud(){
+  const p = S.player;
+  // top-left panel
+  ctx.fillStyle = 'rgba(10,14,20,.75)';
+  ctx.fillRect(10, 10, 230, 86);
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth=1;
+  ctx.strokeRect(10, 10, 230, 86);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('LV ' + p.level, 20, 30);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('🪙 ' + p.gold, 70, 30);
+  ctx.fillStyle = '#f97316';
+  ctx.fillText('Wave ' + S.wave, 150, 30);
+  // hp
+  drawBar(20, 40, 210, 12, p.hp/p.maxhp, '#4ade80');
+  ctx.fillStyle = '#0a0e14'; ctx.font='bold 10px sans-serif';
+  ctx.fillText(Math.ceil(p.hp) + ' / ' + p.maxhp, 24, 50);
+  // xp
+  const need = xpForNext(p.level);
+  const prev = LEVEL_XP[p.level-1] ?? 0;
+  const pct = need === Infinity ? 1 : (p.xp-prev)/(need-prev);
+  drawBar(20, 58, 210, 7, pct, '#a855f7');
+  ctx.fillStyle = '#8b96ab'; ctx.font = '10px sans-serif';
+  ctx.fillText(need === Infinity ? 'MAX LEVEL' : 'EXP ' + (p.xp-prev) + ' / ' + (need-prev), 20, 80);
+
+  // skill bar
+  const bw = 52, gap = 10, total = 4*bw + 3*gap;
+  const sx = W/2 - total/2, sy = H - 66;
+  SKILLS.forEach((sk, i) => {
+    const x = sx + i*(bw+gap);
+    const unlocked = p.level >= sk.unlock;
+    ctx.fillStyle = unlocked ? 'rgba(42,23,69,.9)' : 'rgba(20,24,34,.9)';
+    ctx.fillRect(x, sy, bw, bw);
+    ctx.strokeStyle = unlocked ? '#a855f7' : 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, sy, bw, bw);
+    ctx.textAlign = 'center';
+    if (unlocked) {
+      ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(sk.key, x+bw/2, sy+24);
+      ctx.fillStyle = '#8b96ab'; ctx.font = '8.5px sans-serif';
+      ctx.fillText(sk.name, x+bw/2, sy+37);
+      // E shows SWAP when shadow active
+      if (i === 2 && S.shadow) {
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('SWAP!', x+bw/2, sy+48);
+      } else if (p.cds[i] > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,.65)';
+        ctx.fillRect(x, sy, bw, bw*Math.min(1, p.cds[i]/sk.cd));
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(Math.ceil(p.cds[i]), x+bw/2, sy+48);
+      }
+    } else {
+      ctx.fillStyle = '#556074'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('🔒', x+bw/2, sy+26);
+      ctx.font = '8.5px sans-serif';
+      ctx.fillText('LV ' + sk.unlock, x+bw/2, sy+42);
+    }
+  });
+}
+
+/* ---------- loop ---------- */
+let rafId = 0;
+function loop(ts){
+  if (!running) return;
+  const dt = Math.min(0.033, (ts - last)/1000 || 0.016);
+  last = ts;
+  update(dt);
+  draw();
+  updateShop();
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ---------- shop ---------- */
+const buyAd = document.getElementById('buyAd');
+const buyHp = document.getElementById('buyHp');
+const buySpd = document.getElementById('buySpd');
+function updateShop(){
+  if (!S) return;
+  buyAd.disabled = S.player.gold < 60;
+  buyHp.disabled = S.player.gold < 60;
+  buySpd.disabled = S.player.gold < 50;
+}
+buyAd.onclick = () => { if (S && S.player.gold>=60){ S.player.gold-=60; S.player.ad+=6; addFloat(S.player.x,S.player.y-30,'+6 ATK','#fbbf24'); } };
+buyHp.onclick = () => { if (S && S.player.gold>=60){ S.player.gold-=60; S.player.maxhp+=40; S.player.hp+=40; addFloat(S.player.x,S.player.y-30,'+40 HP','#4ade80'); } };
+buySpd.onclick = () => { if (S && S.player.gold>=50){ S.player.gold-=50; S.player.spd+=15; addFloat(S.player.x,S.player.y-30,'+15 SPD','#22d3ee'); } };
+
+/* ---------- input ---------- */
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX-r.left)*W/r.width, y: (e.clientY-r.top)*H/r.height };
+}
+cv.addEventListener('mousemove', e => { mouse = canvasPos(e); });
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (!running || !S || S.over || !S.player.alive) return;
+  S.player.target = canvasPos(e);
+});
+// left click also moves (mobile-friendly-ish)
+cv.addEventListener('mousedown', e => {
+  if (e.button === 0 && running && S && !S.over && S.player.alive) {
+    // left-click = cast Q if unlocked & ready, feels MOBA-lite; else move
+    // keep it simple: left click moves too
+    S.player.target = canvasPos(e);
+  }
+});
+window.addEventListener('keydown', e => {
+  if (!running || !S || S.over) return;
+  const vr = cv.getBoundingClientRect();
+  if (vr.bottom < 0 || vr.top > window.innerHeight) return;
+  const k = e.key.toLowerCase();
+  if (k==='q') castQ();
+  else if (k==='w') castW();
+  else if (k==='e') castE();
+  else if (k==='r') castR();
+});
+
+/* ---------- start / restart ---------- */
+function startGame(){
+  cancelAnimationFrame(rafId); // never stack loops on restart
+  S = newState();
+  startOverlay.classList.add('hidden');
+  endOverlay.classList.add('hidden');
+  running = true;
+  last = performance.now();
+  rafId = requestAnimationFrame(loop);
+  cv.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('restartBtn').onclick = startGame;
+
+// pause when tab hidden
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) last = performance.now();
+});
+
+// initial static frame behind the start overlay
+S = newState();
+draw();
+})();
+
+/* ==================================================
+   STORM HOLDOUT — constructor horde survival
+   ================================================== */
+(() => {
+const cv = document.getElementById('hCanvas');
+const ctx = cv.getContext('2d');
+const W = 960, H = 540;
+const startOv = document.getElementById('hStart');
+const endOv = document.getElementById('hEnd');
+const endTitle = document.getElementById('hEndTitle');
+const endText = document.getElementById('hEndText');
+const MAXWAVE = 10;
+const SK = [
+  { key:'Q', name:'Slam',       cd:4 },
+  { key:'W', name:'Wall',       cd:6 },
+  { key:'E', name:'Turret',     cd:12 },
+  { key:'R', name:'Overcharge', cd:30 },
+];
+let S = null, running = false, last = 0, rafId = 0;
+let mouse = { x: W/2, y: H/2 };
+
+function newState(){
+  return {
+    t: 0,
+    base: { x: W/2, y: H/2, r: 38, hp: 500, maxhp: 500, field: 0 },
+    player: {
+      x: W/2 - 80, y: H/2, r: 15,
+      hp: 200, maxhp: 200, regen: 3,
+      spd: 235, atk: 12,
+      aaCd: 0, aaRange: 190, aaRate: 0.7,
+      mats: 0, cds: [0,0,0,0],
+      alive: true, respawn: 0, target: null,
+    },
+    wallBonus: 0, wallLen: 1, turretLvl: 0, cdrLvl: 0, radLvl: 0,
+    walls: [], turrets: [], husks: [], bolts: [],
+    floats: [], sparks: [], rings: [],
+    wave: 0, toSpawn: 0, spawnT: 0, breather: 3, inWave: false,
+    kills: 0, over: false, won: false,
+  };
+}
+
+const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+function addFloat(x,y,txt,col){ S.floats.push({x,y,txt,col,t:1}); }
+function addRing(x,y,maxr,col){ S.rings.push({x,y,r:14,maxr,t:.45,col}); }
+function addSparks(x,y,col,n=6){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, s=60+Math.random()*140;
+    S.sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,col});
+  }
+}
+
+function damageBase(dmg){
+  if (S.over) return;
+  S.base.hp -= dmg;
+  addSparks(S.base.x, S.base.y, '#f97316', 4);
+  if (S.base.hp <= 0) { S.base.hp = 0; lose(); }
+}
+
+function damagePlayer(dmg){
+  const p = S.player;
+  if (!p.alive || S.over) return;
+  p.hp -= dmg;
+  addSparks(p.x, p.y, '#f43f5e', 5);
+  if (p.hp <= 0) {
+    p.hp = 0; p.alive = false; p.respawn = 5;
+    addFloat(p.x, p.y-30, 'DOWN — base is on its own!', '#f43f5e');
+  }
+}
+
+function damageHusk(hk, dmg, silent){
+  hk.hp -= dmg;
+  if (!silent) addFloat(hk.x, hk.y-16, '-'+Math.round(dmg), '#e8ecf4');
+  if (hk.hp <= 0 && !hk.dead) {
+    hk.dead = true;
+    S.kills++;
+    S.player.mats += hk.mats;
+    addFloat(hk.x, hk.y-30, '+'+hk.mats+'m', '#fbbf24');
+    addSparks(hk.x, hk.y, '#f97316', 7);
+  }
+}
+
+function win(){
+  S.over = true; S.won = true;
+  endTitle.textContent = 'Storm Shield Secure';
+  endTitle.style.color = 'var(--gold)';
+  endText.innerHTML = 'Chapter 02 complete — ten waves held.<br>Time: <b>'+Math.round(S.t)+'s</b> · Husks slain: <b>'+S.kills+'</b> · Base HP left: <b>'+Math.ceil(S.base.hp)+'</b>';
+  setTimeout(()=> endOv.classList.remove('hidden'), 900);
+}
+function lose(){
+  S.over = true; S.won = false;
+  endTitle.textContent = 'The Storm Shield Has Fallen';
+  endTitle.style.color = 'var(--events)';
+  endText.innerHTML = 'The horde broke through on wave <b>'+S.wave+'</b>.<br>Time: <b>'+Math.round(S.t)+'s</b> · Husks slain: <b>'+S.kills+'</b>';
+  setTimeout(()=> endOv.classList.remove('hidden'), 900);
+}
+
+/* ---------- skills ---------- */
+const hCd = i => SK[i].cd * (1 - Math.min(0.4, 0.08 * S.cdrLvl));
+const radMul = () => 1 + 0.12 * S.radLvl;
+
+function castQ(){
+  const p = S.player;
+  if (p.cds[0] > 0 || !p.alive) return;
+  p.cds[0] = hCd(0);
+  const R = 95 * radMul();
+  addRing(p.x, p.y, R, '#f97316');
+  S.husks.forEach(hk => {
+    if (hk.dead) return;
+    const d = dist(p, hk);
+    if (d < R) {
+      damageHusk(hk, 30 + p.atk);
+      const push = 55 / Math.max(d, 1);
+      hk.x += (hk.x-p.x)*push; hk.y += (hk.y-p.y)*push;
+    }
+  });
+}
+function castW(){
+  const p = S.player;
+  if (p.cds[1] > 0 || !p.alive) return;
+  const n = S.wallLen;
+  if (S.walls.length + n > 24) { addFloat(p.x, p.y-30, 'Max wall blocks (24)', '#8b96ab'); return; }
+  if (dist({x:mouse.x,y:mouse.y}, S.base) < S.base.r + 26) { addFloat(mouse.x, mouse.y, 'Too close to base', '#8b96ab'); return; }
+  p.cds[1] = hCd(1);
+  const hp = 150 + S.wallBonus;
+  // a line of blocks centered on the cursor, running perpendicular to the base — a real barrier
+  const ang = Math.atan2(mouse.y - S.base.y, mouse.x - S.base.x) + Math.PI/2;
+  for (let i = 0; i < n; i++) {
+    const off = (i - (n-1)/2) * 38;
+    const wx = Math.max(20, Math.min(W-20, mouse.x + Math.cos(ang)*off));
+    const wy = Math.max(20, Math.min(H-20, mouse.y + Math.sin(ang)*off));
+    S.walls.push({ x: wx, y: wy, r: 19, hp, maxhp: hp });
+    addSparks(wx, wy, '#38bdf8', 5);
+  }
+}
+function castE(){
+  const p = S.player;
+  if (p.cds[2] > 0 || !p.alive) return;
+  p.cds[2] = hCd(2);
+  const maxT = 2 + Math.floor(S.turretLvl / 2);
+  if (S.turrets.length >= maxT) S.turrets.shift();
+  const dur = 18 + 6*S.turretLvl;
+  S.turrets.push({ x: mouse.x, y: mouse.y, t: dur, max: dur, cd: 0 });
+  addSparks(mouse.x, mouse.y, '#fbbf24', 8);
+}
+function castR(){
+  const p = S.player, b = S.base;
+  if (p.cds[3] > 0 || !p.alive) return;
+  p.cds[3] = hCd(3);
+  b.field = 6;
+  b.hp = Math.min(b.maxhp, b.hp + 80);
+  S.walls.forEach(w => w.hp = Math.min(w.maxhp, w.hp + 80));
+  const R = 175 * radMul();
+  addRing(b.x, b.y, R, '#22d3ee');
+  addFloat(b.x, b.y - 60, 'B.A.S.E. OVERCHARGE', '#22d3ee');
+  S.husks.forEach(hk => {
+    if (hk.dead) return;
+    const d = dist(b, hk);
+    if (d < R) {
+      damageHusk(hk, 60);
+      const push = 70 / Math.max(d, 1);
+      hk.x += (hk.x-b.x)*push; hk.y += (hk.y-b.y)*push;
+    }
+  });
+}
+
+/* ---------- waves ---------- */
+function spawnHusk(){
+  const w = S.wave;
+  const sc = 1 + (w-1)*0.22;
+  let type = 'husk';
+  const roll = Math.random();
+  if (w >= 3 && roll < 0.15) type = 'smasher';
+  else if (w >= 2 && roll < 0.40) type = 'runner';
+  const side = Math.floor(Math.random()*4);
+  const x = side === 0 ? -20 : side === 1 ? W+20 : Math.random()*W;
+  const y = side === 2 ? -20 : side === 3 ? H+20 : Math.random()*H;
+  const base = {
+    husk:    { r:13, hp:32*sc,  spd:58,  dmg:10+2*w, mats:8+w },
+    runner:  { r:10, hp:18*sc,  spd:115, dmg:7+w,    mats:6+w },
+    smasher: { r:21, hp:115*sc, spd:40,  dmg:24+3*w, mats:20+2*w },
+  }[type];
+  S.husks.push({ ...base, x, y, maxhp: base.hp, type, atkT: Math.random()*0.4, dead: false });
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  if (S.over) { fx(dt); return; }
+  S.t += dt;
+  const p = S.player, b = S.base;
+
+  // wave flow
+  if (!S.inWave) {
+    S.breather -= dt;
+    if (S.breather <= 0) {
+      S.wave++;
+      S.inWave = true;
+      S.toSpawn = 6 + 3*S.wave;
+      S.spawnT = 0;
+      addFloat(b.x, b.y - 90, 'WAVE ' + S.wave + ' / ' + MAXWAVE, '#f97316');
+    }
+  } else {
+    if (S.toSpawn > 0) {
+      S.spawnT -= dt;
+      if (S.spawnT <= 0) { S.spawnT = 0.35; S.toSpawn--; spawnHusk(); }
+    } else if (S.husks.length === 0) {
+      if (S.wave >= MAXWAVE) { win(); return; }
+      S.inWave = false;
+      S.breather = 6;
+      addFloat(b.x, b.y - 90, 'WAVE CLEARED — 6s to build', '#4ade80');
+    }
+  }
+
+  // player
+  if (!p.alive) {
+    p.respawn -= dt;
+    if (p.respawn <= 0) { p.alive = true; p.hp = p.maxhp; p.x = b.x - 80; p.y = b.y; p.target = null; }
+  } else {
+    p.hp = Math.min(p.maxhp, p.hp + p.regen*dt);
+    if (p.target) {
+      const d = dist(p, p.target);
+      if (d < 6) p.target = null;
+      else { p.x += (p.target.x-p.x)/d*p.spd*dt; p.y += (p.target.y-p.y)/d*p.spd*dt; }
+    }
+    // auto attack
+    p.aaCd -= dt;
+    if (p.aaCd <= 0) {
+      let best = null, bd = p.aaRange;
+      S.husks.forEach(hk => { if (!hk.dead) { const d = dist(p, hk); if (d < bd) { bd = d; best = hk; } } });
+      if (best) {
+        p.aaCd = p.aaRate;
+        S.bolts.push({ x:p.x, y:p.y, tgt:best, spd:500, dmg:p.atk, col:'#fdba74' });
+      }
+    }
+  }
+  for (let i=0;i<4;i++) p.cds[i] = Math.max(0, p.cds[i]-dt);
+
+  // base field
+  if (b.field > 0) {
+    b.field -= dt;
+    const R = 175 * radMul();
+    S.husks.forEach(hk => { if (!hk.dead && dist(b, hk) < R) damageHusk(hk, 16*dt, true); });
+  }
+
+  // turrets
+  S.turrets.forEach(tr => {
+    tr.t -= dt; tr.cd -= dt;
+    if (tr.cd <= 0) {
+      let best = null, bd = 230;
+      S.husks.forEach(hk => { if (!hk.dead) { const d = dist(tr, hk); if (d < bd) { bd = d; best = hk; } } });
+      if (best) { tr.cd = 0.45; S.bolts.push({ x:tr.x, y:tr.y, tgt:best, spd:520, dmg:10 + p.atk*0.5, col:'#fbbf24' }); }
+    }
+  });
+  S.turrets = S.turrets.filter(tr => tr.t > 0);
+
+  // bolts
+  S.bolts.forEach(bo => {
+    const t = bo.tgt;
+    if (!t || t.dead) { bo.done = true; return; }
+    const d = dist(bo, t);
+    if (d < 14) { bo.done = true; damageHusk(t, bo.dmg); }
+    else { bo.x += (t.x-bo.x)/d*bo.spd*dt; bo.y += (t.y-bo.y)/d*bo.spd*dt; }
+  });
+  S.bolts = S.bolts.filter(bo => !bo.done);
+
+  // husks
+  S.husks.forEach(hk => {
+    if (hk.dead) return;
+    // pick target: runners hunt the player; walls block; player brawls up close
+    let tgt = b, kind = 'base';
+    if (hk.type === 'runner' && p.alive && dist(hk, p) < 300) { tgt = p; kind = 'player'; }
+    else {
+      let bw = null, bwd = 55 + hk.r;
+      S.walls.forEach(w => { const d = dist(hk, w); if (d < bwd) { bwd = d; bw = w; } });
+      if (bw) { tgt = bw; kind = 'wall'; }
+      else if (p.alive && dist(hk, p) < 85) { tgt = p; kind = 'player'; }
+    }
+    const d = dist(hk, tgt);
+    const reach = hk.r + (tgt.r || 15) + 4;
+    if (d > reach) {
+      hk.x += (tgt.x-hk.x)/d*hk.spd*dt;
+      hk.y += (tgt.y-hk.y)/d*hk.spd*dt;
+    } else {
+      hk.atkT -= dt;
+      if (hk.atkT <= 0) {
+        hk.atkT = 1;
+        if (kind === 'base') damageBase(hk.dmg);
+        else if (kind === 'player') damagePlayer(hk.dmg);
+        else { tgt.hp -= hk.dmg; addSparks(tgt.x, tgt.y, '#38bdf8', 3); }
+      }
+    }
+  });
+  S.husks = S.husks.filter(hk => !hk.dead);
+  S.walls = S.walls.filter(w => w.hp > 0);
+
+  fx(dt);
+}
+
+function fx(dt){
+  S.floats.forEach(f => { f.t -= dt*0.9; f.y -= 26*dt; });
+  S.floats = S.floats.filter(f => f.t > 0);
+  S.sparks.forEach(s => { s.t -= dt; s.x += s.vx*dt; s.y += s.vy*dt; s.vx*=0.94; s.vy*=0.94; });
+  S.sparks = S.sparks.filter(s => s.t > 0);
+  S.rings.forEach(r => { r.t -= dt; r.r += (r.maxr - r.r)*12*dt; });
+  S.rings = S.rings.filter(r => r.t > 0);
+}
+
+/* ---------- draw ---------- */
+function drawBar(x,y,w,h,pct,col){
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=col; ctx.fillRect(x,y,w*Math.max(0,pct),h);
+}
+
+function draw(){
+  const p = S.player, b = S.base;
+  // storm ground
+  ctx.fillStyle = '#120c08';
+  ctx.fillRect(0,0,W,H);
+  const g = ctx.createRadialGradient(b.x,b.y,40,b.x,b.y,520);
+  g.addColorStop(0,'rgba(249,115,22,.10)');
+  g.addColorStop(.6,'rgba(249,115,22,.03)');
+  g.addColorStop(1,'rgba(124,58,237,.10)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  for (let i=0;i<16;i++){
+    ctx.fillStyle='rgba(255,255,255,.035)';
+    ctx.fillRect((i*173)%W,(i*257)%H,3,3);
+  }
+
+  // base
+  const pulse = 3*Math.sin(S.t*3);
+  if (b.field > 0) {
+    ctx.beginPath(); ctx.arc(b.x, b.y, 175 * radMul(), 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(34,211,238,.5)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = 'rgba(34,211,238,.06)'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(b.x, b.y, b.r + pulse, 0, Math.PI*2);
+  ctx.fillStyle = '#1c1207'; ctx.fill();
+  ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4;
+  ctx.shadowColor = '#f97316'; ctx.shadowBlur = 22; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.arc(b.x, b.y, 16, 0, Math.PI*2);
+  ctx.fillStyle = '#fdba74'; ctx.fill();
+
+  // walls
+  S.walls.forEach(w => {
+    ctx.fillStyle = '#0c4a6e';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i=0;i<6;i++){
+      const a = Math.PI/3*i + Math.PI/6;
+      const px = w.x + Math.cos(a)*w.r, py = w.y + Math.sin(a)*w.r;
+      i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawBar(w.x-16, w.y-w.r-10, 32, 4, w.hp/w.maxhp, '#38bdf8');
+  });
+
+  // turrets
+  S.turrets.forEach(tr => {
+    ctx.fillStyle = '#3a2c08';
+    ctx.fillRect(tr.x-10, tr.y-10, 20, 20);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+    ctx.strokeRect(tr.x-10, tr.y-10, 20, 20);
+    ctx.beginPath(); ctx.arc(tr.x, tr.y, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill();
+    drawBar(tr.x-12, tr.y-18, 24, 3, tr.t/(tr.max || 18), '#fbbf24');
+  });
+
+  // husks
+  S.husks.forEach(hk => {
+    const col = hk.type === 'runner' ? '#ef4444' : hk.type === 'smasher' ? '#78350f' : '#c2410c';
+    const edge = hk.type === 'runner' ? '#fca5a5' : hk.type === 'smasher' ? '#f59e0b' : '#f97316';
+    ctx.beginPath(); ctx.arc(hk.x, hk.y, hk.r, 0, Math.PI*2);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(hk.x-5, hk.y-3, 3, 3); ctx.fillRect(hk.x+2, hk.y-3, 3, 3);
+    drawBar(hk.x-14, hk.y-hk.r-9, 28, 4, hk.hp/hk.maxhp, edge);
+  });
+
+  // bolts
+  S.bolts.forEach(bo => {
+    ctx.beginPath(); ctx.arc(bo.x, bo.y, 4, 0, Math.PI*2);
+    ctx.fillStyle = bo.col; ctx.shadowColor = bo.col; ctx.shadowBlur = 10;
+    ctx.fill(); ctx.shadowBlur = 0;
+  });
+
+  // move marker
+  if (p.target && p.alive) {
+    ctx.beginPath(); ctx.arc(p.target.x, p.target.y, 7, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(249,115,22,.6)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // player
+  if (p.alive) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = '#431407'; ctx.fill();
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+    ctx.shadowColor = '#f97316'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+    const a = Math.atan2(mouse.y-p.y, mouse.x-p.x);
+    ctx.fillStyle = '#fdba74';
+    ctx.beginPath(); ctx.arc(p.x+Math.cos(a)*8, p.y+Math.sin(a)*8, 4, 0, Math.PI*2); ctx.fill();
+    drawBar(p.x-18, p.y-p.r-13, 36, 5, p.hp/p.maxhp, '#4ade80');
+  } else {
+    ctx.fillStyle = 'rgba(244,63,94,.9)';
+    ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Respawn in ' + Math.ceil(p.respawn), W/2, 90);
+  }
+
+  // fx
+  S.sparks.forEach(s => {
+    ctx.globalAlpha = Math.max(0, s.t/0.4);
+    ctx.fillStyle = s.col; ctx.fillRect(s.x-2, s.y-2, 4, 4);
+    ctx.globalAlpha = 1;
+  });
+  S.rings.forEach(r => {
+    ctx.globalAlpha = Math.max(0, r.t/0.45);
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI*2);
+    ctx.strokeStyle = r.col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+  S.floats.forEach(f => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.t));
+    ctx.fillStyle = f.col; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(f.txt, f.x, f.y);
+    ctx.globalAlpha = 1;
+  });
+
+  // HUD — base bar top center
+  drawBar(W/2-130, 14, 260, 13, b.hp/b.maxhp, '#f97316');
+  ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('STORM SHIELD ' + Math.ceil(b.hp) + ' / ' + b.maxhp, W/2, 40);
+  // left panel
+  ctx.fillStyle = 'rgba(10,14,20,.75)';
+  ctx.fillRect(10, 10, 168, 84);
+  ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.strokeRect(10, 10, 168, 84);
+  ctx.textAlign = 'left'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillStyle = '#f97316';
+  ctx.fillText('Wave ' + S.wave + ' / ' + MAXWAVE, 20, 30);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('🔧 ' + p.mats + ' mats', 20, 48);
+  ctx.fillStyle = '#8b96ab';
+  ctx.fillText(S.inWave ? (S.husks.length + S.toSpawn) + ' husks left' : 'Next wave in ' + Math.ceil(S.breather) + 's', 20, 66);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('🗼 Turrets ' + S.turrets.length + ' / ' + (2 + Math.floor(S.turretLvl/2)), 20, 84);
+
+  // skill bar
+  const bw = 52, gap = 10, total = 4*bw + 3*gap;
+  const sx = W/2 - total/2, sy = H - 66;
+  SK.forEach((sk, i) => {
+    const x = sx + i*(bw+gap);
+    ctx.fillStyle = 'rgba(43,16,0,.9)';
+    ctx.fillRect(x, sy, bw, bw);
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
+    ctx.strokeRect(x, sy, bw, bw);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(sk.key, x+bw/2, sy+24);
+    ctx.fillStyle = '#8b96ab'; ctx.font = '8.5px sans-serif';
+    ctx.fillText(sk.name, x+bw/2, sy+37);
+    if (p.cds[i] > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,.65)';
+      ctx.fillRect(x, sy, bw, bw*Math.min(1, p.cds[i]/sk.cd));
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(Math.ceil(p.cds[i]), x+bw/2, sy+48);
+    }
+  });
+}
+
+/* ---------- loop / shop / input ---------- */
+function loop(ts){
+  if (!running) return;
+  const dt = Math.min(0.033, (ts-last)/1000 || 0.016);
+  last = ts;
+  update(dt);
+  draw();
+  shopUI();
+  rafId = requestAnimationFrame(loop);
+}
+
+const bAtk = document.getElementById('hBuyAtk');
+const bWall = document.getElementById('hBuyWall');
+const bLen = document.getElementById('hBuyLen');
+const bTur = document.getElementById('hBuyTurret');
+const bCdr = document.getElementById('hBuyCdr');
+const bRad = document.getElementById('hBuyRad');
+const bBase = document.getElementById('hBuyBase');
+function shopUI(){
+  if (!S) return;
+  bAtk.disabled = S.player.mats < 60;
+  bWall.disabled = S.player.mats < 70;
+  bLen.disabled = S.player.mats < 80 || S.wallLen >= 4;
+  bTur.disabled = S.player.mats < 75;
+  bCdr.disabled = S.player.mats < 70 || S.cdrLvl >= 5;
+  bRad.disabled = S.player.mats < 65 || S.radLvl >= 4;
+  bBase.disabled = S.player.mats < 90;
+  bLen.textContent = S.wallLen >= 4 ? 'Wall length MAX (4)' : '+1 Wall length — 80m';
+  bCdr.textContent = S.cdrLvl >= 5 ? 'Cooldowns MAX (−40%)' : '−8% Cooldowns — 70m';
+  bRad.textContent = S.radLvl >= 4 ? 'Radius MAX (+48%)' : '+12% Ability radius — 65m';
+}
+bCdr.onclick = () => { if (S && S.player.mats>=70 && S.cdrLvl<5){ S.player.mats-=70; S.cdrLvl++; addFloat(S.player.x,S.player.y-30,'COOLDOWNS −' + (8*S.cdrLvl) + '%','#22d3ee'); } };
+bRad.onclick = () => { if (S && S.player.mats>=65 && S.radLvl<4){ S.player.mats-=65; S.radLvl++; addFloat(S.player.x,S.player.y-30,'ABILITY RADIUS +' + (12*S.radLvl) + '%','#f97316'); } };
+bAtk.onclick = () => { if (S && S.player.mats>=60){ S.player.mats-=60; S.player.atk+=6; addFloat(S.player.x,S.player.y-30,'+6 ATK','#fbbf24'); } };
+bWall.onclick = () => { if (S && S.player.mats>=70){ S.player.mats-=70; S.wallBonus+=60; S.walls.forEach(w=>{w.maxhp+=60;w.hp=w.maxhp;}); addFloat(S.player.x,S.player.y-30,'WALLS FORTIFIED','#38bdf8'); } };
+bLen.onclick = () => { if (S && S.player.mats>=80 && S.wallLen<4){ S.player.mats-=80; S.wallLen++; addFloat(S.player.x,S.player.y-30,'WALL LENGTH: '+S.wallLen+' BLOCKS PER CAST','#38bdf8'); } };
+bTur.onclick = () => {
+  if (S && S.player.mats>=75){
+    S.player.mats-=75; S.turretLvl++;
+    addFloat(S.player.x,S.player.y-30,'+6s TURRET TIME','#fbbf24');
+    if (S.turretLvl % 2 === 0) {
+      addFloat(S.player.x,S.player.y-48,'MAX TURRETS: ' + (2 + Math.floor(S.turretLvl/2)),'#fbbf24');
+    }
+  }
+};
+bBase.onclick = () => { if (S && S.player.mats>=90){ S.player.mats-=90; S.base.hp=Math.min(S.base.maxhp,S.base.hp+100); addFloat(S.base.x,S.base.y-60,'+100 BASE','#4ade80'); } };
+
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height };
+}
+cv.addEventListener('mousemove', e => { mouse = canvasPos(e); });
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (running && S && !S.over && S.player.alive) S.player.target = canvasPos(e);
+});
+cv.addEventListener('mousedown', e => {
+  if (e.button === 0 && running && S && !S.over && S.player.alive) S.player.target = canvasPos(e);
+});
+window.addEventListener('keydown', e => {
+  if (!running || !S || S.over) return;
+  // only react when this game is on screen
+  const r = cv.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > window.innerHeight) return;
+  const k = e.key.toLowerCase();
+  if (k==='q') castQ();
+  else if (k==='w') castW();
+  else if (k==='e') castE();
+  else if (k==='r') castR();
+});
+
+function startGame(){
+  cancelAnimationFrame(rafId);
+  S = newState();
+  startOv.classList.add('hidden');
+  endOv.classList.add('hidden');
+  running = true;
+  last = performance.now();
+  rafId = requestAnimationFrame(loop);
+  cv.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+document.getElementById('hStartBtn').onclick = startGame;
+document.getElementById('hRestartBtn').onclick = startGame;
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) last = performance.now();
+});
+
+S = newState();
+draw();
+})();
+
+/* ==================================================
+   LAST CIRCLE — 100-player battle royale
+   ================================================== */
+(() => {
+const cv = document.getElementById('bCanvas');
+const ctx = cv.getContext('2d');
+const VW = 960, VH = 540;      // viewport
+const WW = 3200, WH = 3200;    // world
+const PHASES = [
+  { hold:8, to:1150, dur:22, dps:2 },
+  { hold:6, to:750,  dur:18, dps:4 },
+  { hold:6, to:480,  dur:14, dps:6 },
+  { hold:5, to:280,  dur:12, dps:8 },
+  { hold:5, to:150,  dur:10, dps:10 },
+  { hold:4, to:60,   dur:10, dps:13 },
+  { hold:4, to:5,    dur:14, dps:16 },
+];
+const startOv = document.getElementById('bStart');
+const endOv = document.getElementById('bEnd');
+const endTitle = document.getElementById('bEndTitle');
+const endText = document.getElementById('bEndText');
+
+const ITEMS = {
+  ar:     { name:'RIFLE',   kind:'gun',  rate:0.11, dmg:9,  spd:900,  spread:0.05,  pellets:1, life:0.8,  col:'#a5f3fc' },
+  sg:     { name:'SHOTGUN', kind:'gun',  rate:1.0,  dmg:8,  spd:760,  spread:0.28,  pellets:6, life:0.34, col:'#fda4af' },
+  smg:    { name:'SMG',     kind:'gun',  rate:0.06, dmg:6,  spd:820,  spread:0.09,  pellets:1, life:0.55, col:'#fbbf24' },
+  sniper: { name:'SNIPER',  kind:'gun',  rate:1.6,  dmg:55, spd:1400, spread:0.005, pellets:1, life:1.4,  col:'#a855f7' },
+  nade:   { name:'GRENADE', kind:'nade', col:'#a3e635' },
+  med:    { name:'MEDKIT',  kind:'heal', heal:50, col:'#4ade80' },
+};
+
+let S = null, running = false, last = 0, rafId = 0;
+let keys = {};
+let mouse = { x: VW/2, y: VH/2 };   // viewport coords
+let cam = { x: 0, y: 0 };
+
+const rnd = (a,b) => a + Math.random()*(b-a);
+const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+function mkVehicle(type){
+  return {
+    type, x: rnd(200, WW-200), y: rnd(200, WH-200),
+    heading: rnd(0, Math.PI*2), v: {x:0,y:0}, speed: 0,
+    hp: type === 'car' ? 300 : 150, maxhp: type === 'car' ? 300 : 150,
+    dead: false, drift: false, boostReady: false,
+  };
+}
+
+function newState(){
+  const deco = [];
+  for (let i=0;i<140;i++) deco.push({
+    x: rnd(60, WW-60), y: rnd(60, WH-60),
+    r: rnd(10, 30), tree: Math.random() < 0.6,
+  });
+  const ais = [];
+  const px = rnd(WW*0.25, WW*0.75), py = rnd(WH*0.25, WH*0.75);
+  for (let i=0;i<99;i++){
+    let x, y;
+    do { x = rnd(120, WW-120); y = rnd(120, WH-120); }
+    while (Math.hypot(x-px, y-py) < 350);
+    ais.push({
+      x, y, r: 13, hp: 100, alive: true,
+      spd: rnd(140, 210), skill: rnd(0.4, 1),
+      tx: x, ty: y, wt: rnd(0, 3), shootT: rnd(0.5, 2),
+      strafe: Math.random() < .5 ? 1 : -1, fightT: rnd(0, 0.6),
+    });
+  }
+  return {
+    t: 0, deco, ais,
+    player: {
+      x: px, y: py, r: 14, hp: 100, maxhp: 100, spd: 250,
+      inv: ['ar', 'sg', 'nade', null, null], slot: 0,
+      fireT: 0, nadeCd: 0, firing: false,
+      vehicle: null, alive: true,
+    },
+    loot: Array.from({length:30}, () => ({
+      x: rnd(150, WW-150), y: rnd(150, WH-150),
+      type: (r => r < 0.30 ? 'smg' : r < 0.55 ? 'sniper' : 'med')(Math.random()),
+      taken: false,
+    })),
+    covers: Array.from({length:70}, () => ({
+      x: rnd(100, WW-100), y: rnd(100, WH-100),
+      r: rnd(20, 34), hp: 120, maxhp: 120, dead: false,
+      ang: rnd(0, Math.PI), crate: Math.random() < 0.5,
+    })),
+    vehicles: Array.from({length:12}, () => mkVehicle('bike'))
+      .concat(Array.from({length:12}, () => mkVehicle('car'))),
+    bullets: [], ebullets: [], nades: [], booms: [],
+    floats: [], sparks: [], skids: [],
+    storm: { cx: WW/2, cy: WH/2, r: 1750, phase: 0, timer: PHASES[0].hold,
+             shrinking: false, p: 0, fromR: 1750, fx: WW/2, fy: WH/2, tx: WW/2, ty: WH/2 },
+    kills: 0, aiTick: 0, over: false, won: false,
+  };
+}
+
+function aliveCount(){
+  let n = S.player.alive ? 1 : 0;
+  S.ais.forEach(a => { if (a.alive) n++; });
+  return n;
+}
+function addFloat(x,y,txt,col){ S.floats.push({x,y,txt,col,t:1.1}); }
+function addSparks(x,y,col,n=6){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, s=rnd(60,220);
+    S.sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,col});
+  }
+}
+
+function damageAI(ai, dmg, credit){
+  if (!ai.alive || S.over) return;
+  if (credit === 'player' && S.player.alive) ai.grudge = S.player;   // you shot them — they remember
+  ai.hp -= dmg;
+  if (ai.hp <= 0) {
+    ai.alive = false;
+    addSparks(ai.x, ai.y, '#f43f5e', 10);
+    if (credit === 'player') {
+      S.kills++;
+      addFloat(ai.x, ai.y-24, 'ELIMINATED — ' + (aliveCount()) + ' left', '#22d3ee');
+    } else {
+      addFloat(ai.x, ai.y-24, '✕ down', '#f97316');
+    }
+    checkWin();
+  } else if (credit === 'player') {
+    addFloat(ai.x, ai.y-18, '-' + Math.round(dmg), '#e8ecf4');
+  }
+}
+
+function damagePlayer(dmg){
+  const p = S.player;
+  if (!p.alive || S.over) return;
+  if (p.vehicle) { damageVehicle(p.vehicle, dmg*1.2); return; }
+  p.hp -= dmg;
+  addSparks(p.x, p.y, '#f43f5e', 4);
+  if (p.hp <= 0) { p.hp = 0; p.alive = false; gameOver(false); }
+}
+
+function damageCover(c, dmg){
+  if (c.dead) return;
+  c.hp -= dmg;
+  addSparks(c.x, c.y, '#a8a29e', 3);
+  if (c.hp <= 0) {
+    c.dead = true;
+    S.booms.push({ x: c.x, y: c.y, r: 8, maxr: c.r + 18, t: .3 });
+  }
+}
+
+function collideCovers(ent, er){
+  for (const c of S.covers) {
+    if (c.dead) continue;
+    const d = Math.hypot(ent.x-c.x, ent.y-c.y), min = c.r + er;
+    if (d < min && d > 0.001) {
+      ent.x = c.x + (ent.x-c.x)/d*min;
+      ent.y = c.y + (ent.y-c.y)/d*min;
+    }
+  }
+}
+
+function damageVehicle(veh, dmg){
+  if (veh.dead) return;
+  veh.hp -= dmg;
+  addSparks(veh.x, veh.y, '#fbbf24', 3);
+  if (veh.hp <= 0) {
+    veh.dead = true;
+    S.booms.push({ x: veh.x, y: veh.y, r: 10, maxr: 90, t: .4 });
+    if (S.player.vehicle === veh) {
+      S.player.vehicle = null;
+      S.player.x = veh.x + 26; S.player.y = veh.y;
+      const p = S.player;
+      p.hp -= 35; addFloat(p.x, p.y-26, 'VEHICLE DESTROYED −35', '#f43f5e');
+      if (p.hp <= 0) { p.hp = 0; p.alive = false; gameOver(false); }
+    }
+  }
+}
+
+function checkWin(){
+  if (!S.over && S.player.alive && aliveCount() === 1) gameOver(true);
+}
+function gameOver(won){
+  S.over = true; S.won = won;
+  if (won) {
+    endTitle.textContent = '#1 — LAST ONE STANDING';
+    endTitle.style.color = 'var(--gold)';
+    endText.innerHTML = 'Chapter 03 complete — the circle is yours.<br>Eliminations: <b>' + S.kills + '</b> · Match time: <b>' + Math.round(S.t) + 's</b>';
+  } else {
+    endTitle.textContent = '#' + aliveCount() + ' — ELIMINATED';
+    endTitle.style.color = 'var(--events)';
+    endText.innerHTML = 'You placed <b>#' + aliveCount() + '</b> of 100.<br>Eliminations: <b>' + S.kills + '</b> · Survived: <b>' + Math.round(S.t) + 's</b>';
+  }
+  setTimeout(()=> endOv.classList.remove('hidden'), 1100);
+}
+
+/* ---------- weapons ---------- */
+function shoot(){
+  const p = S.player;
+  if (!p.alive || (p.vehicle && p.vehicle.type === 'car')) return;
+  if (p.fireT > 0) return;
+  const it = ITEMS[p.inv[p.slot]];
+  if (!it) return;
+  if (it.kind === 'nade') { throwNade(); return; }
+  if (it.kind === 'heal') {
+    if (p.hp >= p.maxhp) { addFloat(p.x, p.y-26, 'Already full HP', '#8b96ab'); return; }
+    p.fireT = 1.2;
+    p.hp = Math.min(p.maxhp, p.hp + it.heal);
+    p.inv[p.slot] = null;   // consumed
+    addFloat(p.x, p.y-26, '+' + it.heal + ' HP', '#4ade80');
+    addSparks(p.x, p.y, '#4ade80', 8);
+    return;
+  }
+  p.fireT = it.rate;
+  const wx = mouse.x + cam.x, wy = mouse.y + cam.y;
+  const ang = Math.atan2(wy - p.y, wx - p.x);
+  for (let i=0;i<it.pellets;i++){
+    const a = ang + rnd(-it.spread, it.spread);
+    S.bullets.push({ x:p.x, y:p.y, vx:Math.cos(a)*it.spd, vy:Math.sin(a)*it.spd, life:it.life, dmg:it.dmg });
+  }
+}
+function throwNade(){
+  const p = S.player;
+  if (!p.alive || p.nadeCd > 0) return;
+  if (!p.inv.includes('nade')) { addFloat(p.x, p.y-26, 'No grenades in your bar', '#8b96ab'); return; }
+  if (p.vehicle && p.vehicle.type === 'car') { addFloat(p.x, p.y-26, 'Not from the car — drift instead!', '#8b96ab'); return; }
+  p.nadeCd = 5;
+  const wx = mouse.x + cam.x, wy = mouse.y + cam.y;
+  const d = Math.hypot(wx-p.x, wy-p.y);
+  const cap = Math.min(d, 320);
+  const ang = Math.atan2(wy-p.y, wx-p.x);
+  S.nades.push({
+    sx: p.x, sy: p.y,
+    tx: p.x + Math.cos(ang)*cap, ty: p.y + Math.sin(ang)*cap,
+    x: p.x, y: p.y, ft: 0.55, fuse: 0.45, prog: 0,
+  });
+}
+function explodeNade(n){
+  S.booms.push({ x:n.tx, y:n.ty, r: 12, maxr: 95, t: .4 });
+  S.ais.forEach(ai => {
+    if (!ai.alive) return;
+    const d = Math.hypot(ai.x-n.tx, ai.y-n.ty);
+    if (d < 95) damageAI(ai, 85 * (1 - d/190), 'player');
+  });
+  S.vehicles.forEach(v => {
+    if (!v.dead && Math.hypot(v.x-n.tx, v.y-n.ty) < 80) damageVehicle(v, 90);
+  });
+  S.covers.forEach(c => {
+    if (!c.dead && Math.hypot(c.x-n.tx, c.y-n.ty) < 95 + c.r) damageCover(c, 130);
+  });
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  if (S.over) { fx(dt); return; }
+  S.t += dt;
+  const p = S.player, st = S.storm;
+
+  // storm phases
+  if (!st.shrinking) {
+    st.timer -= dt;
+    if (st.timer <= 0 && st.phase < PHASES.length) {
+      st.shrinking = true; st.p = 0;
+      st.fromR = st.r; st.fx = st.cx; st.fy = st.cy;
+      const ph = PHASES[st.phase];
+      const shift = (st.r - ph.to) * 0.35;
+      const a = rnd(0, Math.PI*2);
+      st.tx = clamp(st.cx + Math.cos(a)*shift, ph.to + 100, WW - ph.to - 100);
+      st.ty = clamp(st.cy + Math.sin(a)*shift, ph.to + 100, WH - ph.to - 100);
+    }
+  } else {
+    const ph = PHASES[st.phase];
+    st.p += dt / ph.dur;
+    if (st.p >= 1) {
+      st.p = 1; st.shrinking = false;
+      st.phase++;
+      st.timer = st.phase < PHASES.length ? PHASES[st.phase].hold : 9999;
+    }
+    st.r = st.fromR + (ph.to - st.fromR) * st.p;
+    st.cx = st.fx + (st.tx - st.fx) * st.p;
+    st.cy = st.fy + (st.ty - st.fy) * st.p;
+  }
+  const dps = PHASES[Math.min(st.phase, PHASES.length-1)].dps;
+
+  // ---- player ----
+  if (p.alive) {
+    p.fireT = Math.max(0, p.fireT - dt);
+    p.nadeCd = Math.max(0, p.nadeCd - dt);
+    if (p.vehicle) updateVehicle(p.vehicle, dt);
+    else {
+      let dx = (keys.d?1:0) - (keys.a?1:0);
+      let dy = (keys.s?1:0) - (keys.w?1:0);
+      const l = Math.hypot(dx,dy);
+      if (l) { p.x += dx/l*p.spd*dt; p.y += dy/l*p.spd*dt; }
+      collideCovers(p, p.r);
+      p.x = clamp(p.x, 16, WW-16); p.y = clamp(p.y, 16, WH-16);
+    }
+    if (p.firing) shoot();
+    // storm damage
+    if (Math.hypot(p.x-st.cx, p.y-st.cy) > st.r) {
+      p.hp -= dps * dt;
+      if (p.hp <= 0) { p.hp = 0; p.alive = false; gameOver(false); }
+    }
+  }
+
+  // idle vehicles slow down
+  S.vehicles.forEach(v => {
+    if (v.dead || v === p.vehicle) return;
+    v.speed *= (1 - 2*dt);
+    v.v.x *= (1 - 2*dt); v.v.y *= (1 - 2*dt);
+    v.x += v.v.x*dt; v.y += v.v.y*dt;
+  });
+
+  // ---- AI ----
+  S.ais.forEach(ai => {
+    if (!ai.alive) return;
+    const inStorm = Math.hypot(ai.x-st.cx, ai.y-st.cy) > st.r;
+    if (inStorm) {
+      ai.hp -= dps * dt * 1.1;
+      if (ai.hp <= 0) { ai.alive = false; checkWin(); return; }
+      // run for the circle
+      const a = Math.atan2(st.cy-ai.y, st.cx-ai.x);
+      ai.x += Math.cos(a)*ai.spd*1.25*dt; ai.y += Math.sin(a)*ai.spd*1.25*dt;
+      return;
+    }
+    // free-for-all: pick the nearest enemy — the player or any other AI
+    ai.retarget = (ai.retarget ?? 0) - dt;
+    const tgtDead = ai.tgtRef && (ai.tgtRef === p ? !p.alive : !ai.tgtRef.alive);
+    if (ai.retarget <= 0 || !ai.tgtRef || tgtDead) {
+      ai.retarget = 0.5;
+      ai.tgtRef = null;
+      if (ai.aggro === undefined) ai.aggro = Math.random();
+      const canBrawl = ai.hp >= 40 || st.r < 320;   // wounded AI break off to survive
+      let bd = Infinity;
+      // the closer the player, the more magnetic they are (player feels half as far away)
+      const dP = p.alive ? dist(ai, p) : Infinity;
+      // mild pull, close range only — from far away you're just another target
+      if (dP < 300) { bd = dP * 0.8; ai.tgtRef = p; }
+      // grudge: whoever shot them last feels closer — including YOU
+      if (canBrawl && ai.grudge && ai.grudge.alive) {
+        const d = dist(ai, ai.grudge);
+        if (d < 440 && d * 0.6 < bd) { bd = d * 0.6; ai.tgtRef = ai.grudge; }
+      }
+      // free-for-all: aggressive AI hunt other AI; in small circles everyone fights
+      if (canBrawl && (ai.aggro > 0.62 || st.r < 320)) {
+        const range = st.r < 320 ? 480 : 300;
+        for (const o of S.ais) {
+          if (o === ai || !o.alive) continue;
+          const d = dist(ai, o);
+          if (d < range && d < bd) { bd = d; ai.tgtRef = o; }
+        }
+      }
+      // point blank, it's always you
+      if (dP < 160) ai.tgtRef = p;
+    }
+    const tgt = ai.tgtRef;
+    if (tgt) {
+      const dp = dist(ai, tgt);
+      if (dp > 250) {
+        const a = Math.atan2(tgt.y-ai.y, tgt.x-ai.x);
+        ai.x += Math.cos(a)*ai.spd*dt; ai.y += Math.sin(a)*ai.spd*dt;
+      } else {
+        const a = Math.atan2(tgt.y-ai.y, tgt.x-ai.x) + Math.PI/2*ai.strafe;
+        ai.x += Math.cos(a)*ai.spd*0.7*dt; ai.y += Math.sin(a)*ai.spd*0.7*dt;
+        if (Math.random() < 0.005) ai.strafe *= -1;
+      }
+      ai.shootT -= dt;
+      if (ai.shootT <= 0) {
+        ai.shootT = rnd(1.4, 2.4) / ai.skill;
+        // accuracy scales with distance: point-blank shots connect, long shots spray
+        const err = (10 + (1 - ai.skill) * 110) * Math.min(1, dp / 260);
+        const a = Math.atan2(tgt.y + rnd(-err,err) - ai.y, tgt.x + rnd(-err,err) - ai.x);
+        S.ebullets.push({ x:ai.x, y:ai.y, vx:Math.cos(a)*620, vy:Math.sin(a)*620, life:0.9, dmg:8, owner:ai });
+      }
+    } else {
+      // wander toward the safe zone
+      ai.wt -= dt;
+      if (ai.wt <= 0 || Math.hypot(ai.tx-ai.x, ai.ty-ai.y) < 30) {
+        ai.wt = rnd(2, 5);
+        const a = rnd(0, Math.PI*2), rr = rnd(0, st.r*0.85);
+        ai.tx = st.cx + Math.cos(a)*rr; ai.ty = st.cy + Math.sin(a)*rr;
+      }
+      const a = Math.atan2(ai.ty-ai.y, ai.tx-ai.x);
+      ai.x += Math.cos(a)*ai.spd*0.8*dt; ai.y += Math.sin(a)*ai.spd*0.8*dt;
+    }
+    collideCovers(ai, ai.r);
+    ai.x = clamp(ai.x, 16, WW-16); ai.y = clamp(ai.y, 16, WH-16);
+  });
+
+  // ---- projectiles ----
+  S.bullets.forEach(bu => {
+    bu.life -= dt;
+    bu.x += bu.vx*dt; bu.y += bu.vy*dt;
+    if (bu.life <= 0) { bu.done = true; return; }
+    for (const ai of S.ais) {
+      if (ai.alive && Math.hypot(ai.x-bu.x, ai.y-bu.y) < ai.r + 4) {
+        bu.done = true; damageAI(ai, bu.dmg, 'player'); return;
+      }
+    }
+    for (const c of S.covers) {
+      if (!c.dead && Math.hypot(c.x-bu.x, c.y-bu.y) < c.r) {
+        bu.done = true; damageCover(c, bu.dmg); return;
+      }
+    }
+  });
+  S.bullets = S.bullets.filter(bu => !bu.done);
+
+  S.ebullets.forEach(bu => {
+    bu.life -= dt;
+    bu.x += bu.vx*dt; bu.y += bu.vy*dt;
+    if (bu.life <= 0) { bu.done = true; return; }
+    if (p.alive) {
+      const hitR = p.vehicle ? 24 : p.r + 4;
+      const hx = p.vehicle ? p.vehicle.x : p.x, hy = p.vehicle ? p.vehicle.y : p.y;
+      if (Math.hypot(hx-bu.x, hy-bu.y) < hitR) { bu.done = true; damagePlayer(bu.dmg); return; }
+    }
+    // free-for-all: AI bullets hit other AI too
+    for (const ai of S.ais) {
+      if (!ai.alive || ai === bu.owner) continue;
+      if (Math.hypot(ai.x-bu.x, ai.y-bu.y) < ai.r + 4) {
+        bu.done = true; damageAI(ai, bu.dmg);
+        ai.grudge = bu.owner;   // they remember — and retaliate
+        addSparks(ai.x, ai.y, '#f97316', 4);
+        return;
+      }
+    }
+    for (const c of S.covers) {
+      if (!c.dead && Math.hypot(c.x-bu.x, c.y-bu.y) < c.r) {
+        bu.done = true; damageCover(c, bu.dmg); return;
+      }
+    }
+  });
+  S.ebullets = S.ebullets.filter(bu => !bu.done);
+
+  // grenades
+  S.nades.forEach(n => {
+    if (n.ft > 0) {
+      n.ft -= dt;
+      n.prog = Math.min(1, n.prog + dt/0.55);
+      n.x = n.sx + (n.tx-n.sx)*n.prog;
+      n.y = n.sy + (n.ty-n.sy)*n.prog;
+    } else {
+      n.fuse -= dt;
+      if (n.fuse <= 0) { n.done = true; explodeNade(n); }
+    }
+  });
+  S.nades = S.nades.filter(n => !n.done);
+
+  // booms
+  S.booms.forEach(bm => { bm.t -= dt; bm.r += (bm.maxr - bm.r)*10*dt; });
+  S.booms = S.booms.filter(bm => bm.t > 0);
+
+  // camera
+  const fx2 = p.vehicle ? p.vehicle.x : p.x, fy2 = p.vehicle ? p.vehicle.y : p.y;
+  cam.x = clamp(fx2 - VW/2, 0, WW - VW);
+  cam.y = clamp(fy2 - VH/2, 0, WH - VH);
+
+  fx(dt);
+}
+
+function updateVehicle(veh, dt){
+  const p = S.player;
+  const car = veh.type === 'car';
+  const accel = car ? 380 : 320;
+  const maxs = car ? 560 : 440;
+  if (keys.w) veh.speed = Math.min(maxs, veh.speed + accel*dt);
+  else if (keys.s) veh.speed = Math.max(-170, veh.speed - accel*dt);
+  else veh.speed *= (1 - 1.4*dt);
+
+  const drifting = car && keys[' '] && Math.abs(veh.speed) > 200;
+  veh.drift = drifting;
+  const steer = (keys.d?1:0) - (keys.a?1:0);
+  const steerRate = (drifting ? 3.4 : 2.4) * (0.5 + 0.5*Math.min(1, Math.abs(veh.speed)/maxs));
+  if (Math.abs(veh.speed) > 20) veh.heading += steer * steerRate * dt * Math.sign(veh.speed);
+
+  const desired = { x: Math.cos(veh.heading)*veh.speed, y: Math.sin(veh.heading)*veh.speed };
+  const grip = drifting ? 1.7 : 8;
+  veh.v.x += (desired.x - veh.v.x) * Math.min(1, grip*dt);
+  veh.v.y += (desired.y - veh.v.y) * Math.min(1, grip*dt);
+
+  if (drifting) {
+    veh.boostReady = true;
+    if (Math.random() < 0.7) S.skids.push({ x: veh.x, y: veh.y, t: 1.6 });
+  } else if (veh.boostReady) {
+    veh.boostReady = false;
+    veh.speed = Math.min(maxs + 110, veh.speed + 110);
+    addFloat(veh.x, veh.y - 28, 'DRIFT BOOST!', '#22d3ee');
+    addSparks(veh.x, veh.y, '#22d3ee', 10);
+  }
+
+  veh.x = clamp(veh.x + veh.v.x*dt, 20, WW-20);
+  veh.y = clamp(veh.y + veh.v.y*dt, 20, WH-20);
+
+  // cover: smash through at speed, nudge around it when slow
+  for (const c of S.covers) {
+    if (c.dead) continue;
+    if (Math.hypot(veh.x-c.x, veh.y-c.y) < c.r + 20) {
+      if (Math.hypot(veh.v.x, veh.v.y) > 200) {
+        damageCover(c, 200);
+        damageVehicle(veh, 10);
+        veh.speed *= 0.75;
+      } else {
+        collideCovers(veh, 20);
+      }
+    }
+  }
+  p.x = veh.x; p.y = veh.y;
+
+  // roadkill
+  const vspd = Math.hypot(veh.v.x, veh.v.y);
+  if (vspd > 230) {
+    S.ais.forEach(ai => {
+      if (ai.alive && Math.hypot(ai.x-veh.x, ai.y-veh.y) < 26) {
+        damageAI(ai, 75, 'player');
+        veh.speed *= 0.82;
+        damageVehicle(veh, 8);
+      }
+    });
+  }
+}
+
+function fx(dt){
+  S.floats.forEach(f => { f.t -= dt*0.9; f.y -= 26*dt; });
+  S.floats = S.floats.filter(f => f.t > 0);
+  S.sparks.forEach(s => { s.t -= dt; s.x += s.vx*dt; s.y += s.vy*dt; s.vx*=0.94; s.vy*=0.94; });
+  S.sparks = S.sparks.filter(s => s.t > 0);
+  S.skids.forEach(k => k.t -= dt);
+  S.skids = S.skids.filter(k => k.t > 0);
+}
+
+/* ---------- draw ---------- */
+function drawBar(x,y,w,h,pct,col){
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=col; ctx.fillRect(x,y,w*Math.max(0,pct),h);
+}
+const inView = (x,y,m=60) => x > cam.x-m && x < cam.x+VW+m && y > cam.y-m && y < cam.y+VH+m;
+
+function draw(){
+  const p = S.player, st = S.storm;
+  // ground
+  ctx.fillStyle = '#0b1410';
+  ctx.fillRect(0,0,VW,VH);
+  // grid
+  ctx.strokeStyle = 'rgba(255,255,255,.03)'; ctx.lineWidth = 1;
+  const gs = 200;
+  for (let gx = -(cam.x%gs); gx < VW; gx += gs){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,VH); ctx.stroke(); }
+  for (let gy = -(cam.y%gs); gy < VH; gy += gs){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(VW,gy); ctx.stroke(); }
+
+  // skid marks
+  S.skids.forEach(k => {
+    if (!inView(k.x,k.y)) return;
+    ctx.globalAlpha = Math.min(0.5, k.t/1.6*0.5);
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(k.x-cam.x, k.y-cam.y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  // deco
+  S.deco.forEach(d => {
+    if (!inView(d.x,d.y)) return;
+    const x = d.x-cam.x, y = d.y-cam.y;
+    if (d.tree) {
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath(); ctx.arc(x, y, d.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(34,197,94,.35)'; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      ctx.fillStyle = '#374151';
+      ctx.beginPath(); ctx.arc(x, y, d.r*0.8, 0, Math.PI*2); ctx.fill();
+    }
+  });
+
+  // destructible cover
+  S.covers.forEach(c => {
+    if (c.dead || !inView(c.x,c.y)) return;
+    const x = c.x-cam.x, y = c.y-cam.y;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(c.ang);
+    if (c.crate) {
+      const s = c.r*0.9;
+      ctx.fillStyle = '#4a3520'; ctx.strokeStyle = '#8a6a3f'; ctx.lineWidth = 2;
+      ctx.fillRect(-s,-s,s*2,s*2); ctx.strokeRect(-s,-s,s*2,s*2);
+      ctx.beginPath(); ctx.moveTo(-s,-s); ctx.lineTo(s,s); ctx.moveTo(s,-s); ctx.lineTo(-s,s); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#44403c'; ctx.strokeStyle = '#78716c'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i=0;i<7;i++){
+        const a = Math.PI*2/7*i;
+        const rr = c.r*(0.85 + 0.15*Math.sin(i*3));
+        const px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+        i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    if (c.hp < c.maxhp) drawBar(x-16, y-c.r-10, 32, 4, c.hp/c.maxhp, '#a8a29e');
+  });
+
+  // loot pickups
+  S.loot.forEach(L => {
+    if (L.taken || !inView(L.x,L.y)) return;
+    const x = L.x-cam.x, y = L.y-cam.y;
+    const col = ITEMS[L.type].col;
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(Math.PI/4);
+    ctx.fillStyle = 'rgba(10,14,20,.9)';
+    ctx.fillRect(-9,-9,18,18);
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.shadowColor = col; ctx.shadowBlur = 10;
+    ctx.strokeRect(-9,-9,18,18);
+    ctx.restore();
+    ctx.shadowBlur = 0;
+    if (p.alive && !p.vehicle && Math.hypot(p.x-L.x, p.y-L.y) < 48) {
+      ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('[E] ' + ITEMS[L.type].name, x, y-18);
+    }
+  });
+
+  // vehicles
+  S.vehicles.forEach(v => {
+    if (v.dead || !inView(v.x,v.y)) return;
+    const x = v.x-cam.x, y = v.y-cam.y;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(v.heading);
+    if (v.type === 'car') {
+      ctx.fillStyle = '#0e7490'; ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-22,-12,44,24); ctx.strokeRect(-22,-12,44,24);
+      ctx.fillStyle = '#164e63'; ctx.fillRect(-6,-9,16,18);
+    } else {
+      ctx.fillStyle = '#7c2d12'; ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-15,-6,30,12); ctx.strokeRect(-15,-6,30,12);
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(8,-3,6,6);
+    }
+    ctx.restore();
+    if (S.player.vehicle !== v && p.alive && !p.vehicle && Math.hypot(p.x-v.x,p.y-v.y) < 70) {
+      ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('[F] ' + (v.type === 'car' ? 'Car' : 'Bike'), x, y - 22);
+    }
+    if (v.hp < v.maxhp) drawBar(x-16, y-20, 32, 4, v.hp/v.maxhp, '#fbbf24');
+  });
+
+  // AI
+  S.ais.forEach(ai => {
+    if (!ai.alive || !inView(ai.x,ai.y)) return;
+    const x = ai.x-cam.x, y = ai.y-cam.y;
+    ctx.beginPath(); ctx.arc(x, y, ai.r, 0, Math.PI*2);
+    ctx.fillStyle = '#7f1d1d'; ctx.fill();
+    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fecaca';
+    ctx.fillRect(x-5,y-3,3,3); ctx.fillRect(x+2,y-3,3,3);
+    if (ai.hp < 100) drawBar(x-13, y-ai.r-8, 26, 3, ai.hp/100, '#f43f5e');
+  });
+
+  // grenades
+  S.nades.forEach(n => {
+    const x = n.x-cam.x, y = n.y-cam.y;
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI*2);
+    ctx.fillStyle = '#365314'; ctx.fill();
+    ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2; ctx.stroke();
+    if (n.ft <= 0) {
+      ctx.beginPath(); ctx.arc(n.tx-cam.x, n.ty-cam.y, 95, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(163,230,53,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  });
+
+  // bullets
+  ctx.fillStyle = '#a5f3fc';
+  S.bullets.forEach(bu => { if (inView(bu.x,bu.y,10)) ctx.fillRect(bu.x-cam.x-2, bu.y-cam.y-2, 4, 4); });
+  // AI tracers — visible fire lanes between fights
+  ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 8;
+  S.ebullets.forEach(bu => {
+    if (!inView(bu.x,bu.y,10)) return;
+    ctx.beginPath();
+    ctx.moveTo(bu.x-cam.x, bu.y-cam.y);
+    ctx.lineTo(bu.x-cam.x - bu.vx*0.018, bu.y-cam.y - bu.vy*0.018);
+    ctx.stroke();
+  });
+  ctx.shadowBlur = 0;
+
+  // booms
+  S.booms.forEach(bm => {
+    ctx.globalAlpha = Math.max(0, bm.t/0.4);
+    ctx.beginPath(); ctx.arc(bm.x-cam.x, bm.y-cam.y, bm.r, 0, Math.PI*2);
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = 'rgba(251,146,60,.15)'; ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  // player
+  if (p.alive && !p.vehicle) {
+    const x = p.x-cam.x, y = p.y-cam.y;
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = '#083344'; ctx.fill();
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+    ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+    const a = Math.atan2(mouse.y-y, mouse.x-x);
+    ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*10, y+Math.sin(a)*10);
+    ctx.lineTo(x+Math.cos(a)*20, y+Math.sin(a)*20); ctx.stroke();
+  } else if (p.alive && p.vehicle) {
+    const x = p.vehicle.x-cam.x, y = p.vehicle.y-cam.y;
+    ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(34,211,238,.5)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // storm overlay
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, VW, VH);
+  ctx.arc(st.cx-cam.x, st.cy-cam.y, st.r, 0, Math.PI*2, true);
+  ctx.fillStyle = 'rgba(124,58,237,.30)';
+  ctx.fill('evenodd');
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(st.cx-cam.x, st.cy-cam.y, st.r, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(168,85,247,.8)'; ctx.lineWidth = 3; ctx.stroke();
+
+  // fx
+  S.sparks.forEach(s => {
+    if (!inView(s.x,s.y)) return;
+    ctx.globalAlpha = Math.max(0, s.t/0.4);
+    ctx.fillStyle = s.col; ctx.fillRect(s.x-cam.x-2, s.y-cam.y-2, 4, 4);
+    ctx.globalAlpha = 1;
+  });
+  S.floats.forEach(f => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.t));
+    ctx.fillStyle = f.col; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(f.txt, f.x-cam.x, f.y-cam.y);
+    ctx.globalAlpha = 1;
+  });
+
+  drawHud();
+}
+
+function drawHud(){
+  const p = S.player, st = S.storm;
+  // minimap
+  const ms = 130, mx = VW - ms - 12, my = 12, sc = ms/WW;
+  ctx.fillStyle = 'rgba(10,14,20,.8)';
+  ctx.fillRect(mx, my, ms, ms);
+  ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1;
+  ctx.strokeRect(mx, my, ms, ms);
+  ctx.beginPath(); ctx.arc(mx + st.cx*sc, my + st.cy*sc, st.r*sc, 0, Math.PI*2);
+  ctx.strokeStyle = '#a855f7'; ctx.stroke();
+  S.ais.forEach(ai => {
+    if (!ai.alive) return;
+    ctx.fillStyle = 'rgba(244,63,94,.6)';
+    ctx.fillRect(mx + ai.x*sc - 1, my + ai.y*sc - 1, 2, 2);
+  });
+  ctx.fillStyle = '#22d3ee';
+  ctx.fillRect(mx + p.x*sc - 2, my + p.y*sc - 2, 5, 5);
+
+  // alive / kills
+  ctx.fillStyle = 'rgba(10,14,20,.8)';
+  ctx.fillRect(mx, my + ms + 8, ms, 44);
+  ctx.strokeRect(mx, my + ms + 8, ms, 44);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('ALIVE ' + aliveCount(), mx + ms/2, my + ms + 27);
+  ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(S.kills + ' elims', mx + ms/2, my + ms + 44);
+
+  // storm status top center
+  ctx.fillStyle = st.shrinking ? '#a855f7' : '#8b96ab';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(
+    st.shrinking ? '⚠ STORM SHRINKING' :
+    st.phase < PHASES.length ? 'Storm shrinks in ' + Math.ceil(st.timer) + 's' : 'FINAL CIRCLE',
+    VW/2, 24
+  );
+
+  // hp bottom-left
+  drawBar(14, VH-32, 200, 14, p.hp/p.maxhp, '#4ade80');
+  ctx.fillStyle = '#e8ecf4'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('HP ' + Math.ceil(p.hp), 18, VH-38);
+
+  // weapons bottom-center
+  // item bar — 5 slots, keys 1-5
+  const sw = 76, gap = 6, n = 5;
+  const total = n*sw + (n-1)*gap;
+  const sx = VW/2 - total/2, sy = VH - 46;
+  for (let i = 0; i < n; i++) {
+    const x = sx + i*(sw+gap);
+    const id = p.inv[i], it = id ? ITEMS[id] : null;
+    const sel = p.slot === i;
+    ctx.fillStyle = sel ? 'rgba(8,51,68,.95)' : 'rgba(10,14,20,.8)';
+    ctx.fillRect(x, sy, sw, 32);
+    ctx.strokeStyle = sel ? '#22d3ee' : (it ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.1)');
+    ctx.lineWidth = 2; ctx.strokeRect(x, sy, sw, 32);
+    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(String(i+1), x+4, sy+11);
+    ctx.textAlign = 'center';
+    if (it) {
+      ctx.fillStyle = sel ? it.col : '#8b96ab';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText(it.name, x+sw/2, sy+21);
+      if (id === 'nade' && p.nadeCd > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,.6)';
+        ctx.fillRect(x, sy, sw*Math.min(1, p.nadeCd/5), 32);
+      }
+    } else {
+      ctx.fillStyle = '#3b4759'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('—', x+sw/2, sy+21);
+    }
+  }
+
+  // vehicle info bottom-right
+  if (p.vehicle) {
+    const v = p.vehicle;
+    ctx.fillStyle = 'rgba(10,14,20,.8)';
+    ctx.fillRect(VW-190, VH-58, 178, 46);
+    ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.strokeRect(VW-190, VH-58, 178, 46);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = v.type === 'car' ? '#22d3ee' : '#fb923c';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(v.type === 'car' ? '🚗 CAR — SPACE to drift' : '🏍 BIKE — guns hot!', VW-182, VH-41);
+    drawBar(VW-182, VH-32, 162, 8, v.hp/v.maxhp, '#fbbf24');
+    if (v.drift) {
+      ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('DRIFTING…', VW-182, VH-16);
+    }
+  }
+}
+
+/* ---------- loop / input ---------- */
+function loop(ts){
+  if (!running) return;
+  const dt = Math.min(0.033, (ts-last)/1000 || 0.016);
+  last = ts;
+  update(dt);
+  draw();
+  rafId = requestAnimationFrame(loop);
+}
+
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*VW/r.width, y:(e.clientY-r.top)*VH/r.height };
+}
+const active = () => {
+  if (!running || !S || S.over) return false;
+  const r = cv.getBoundingClientRect();
+  return !(r.bottom < 0 || r.top > window.innerHeight);
+};
+cv.addEventListener('mousemove', e => { mouse = canvasPos(e); });
+cv.addEventListener('mousedown', e => {
+  if (e.button === 0 && active()) { S.player.firing = true; shoot(); }
+});
+window.addEventListener('mouseup', () => { if (S) S.player.firing = false; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('keydown', e => {
+  if (!active()) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') e.preventDefault();
+  keys[k] = true;
+  const p = S.player;
+  if (k >= '1' && k <= '5') p.slot = +k - 1;
+  else if (k === 'g') throwNade();
+  else if (k === 'e') {
+    // pick up nearby loot
+    if (!p.alive || p.vehicle) return;
+    let best = null, bd = 48;
+    S.loot.forEach(L => {
+      if (L.taken) return;
+      const d = Math.hypot(p.x-L.x, p.y-L.y);
+      if (d < bd) { bd = d; best = L; }
+    });
+    if (best) {
+      best.taken = true;
+      let idx = p.inv.indexOf(null);
+      if (idx === -1) {
+        // bar full: swap with the selected slot, drop what you're holding
+        const cur = p.inv[p.slot];
+        if (cur) S.loot.push({ x: p.x + 20, y: p.y + 20, type: cur, taken: false });
+        idx = p.slot;
+      }
+      p.inv[idx] = best.type;
+      p.slot = idx;
+      addFloat(p.x, p.y-26, 'Picked up ' + ITEMS[best.type].name, '#fbbf24');
+      addSparks(p.x, p.y, ITEMS[best.type].col, 6);
+    }
+  }
+  else if (k === 'f') {
+    if (p.vehicle) {
+      const v = p.vehicle;
+      p.vehicle = null;
+      p.x = clamp(v.x + 32, 16, WW-16); p.y = v.y;
+    } else if (p.alive) {
+      let best = null, bd = 70;
+      S.vehicles.forEach(v => { if (!v.dead) { const d = Math.hypot(p.x-v.x, p.y-v.y); if (d < bd) { bd = d; best = v; } } });
+      if (best) p.vehicle = best;
+    }
+  }
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function startGame(){
+  cancelAnimationFrame(rafId);
+  S = newState();
+  keys = {};
+  startOv.classList.add('hidden');
+  endOv.classList.add('hidden');
+  running = true;
+  last = performance.now();
+  rafId = requestAnimationFrame(loop);
+  cv.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+document.getElementById('bStartBtn').onclick = startGame;
+document.getElementById('bRestartBtn').onclick = startGame;
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) last = performance.now();
+});
+
+S = newState();
+cam.x = clamp(S.player.x - VW/2, 0, WW - VW);
+cam.y = clamp(S.player.y - VH/2, 0, WH - VH);
+draw();
+})();
+</script>
+
+</body>
+</html>
+
